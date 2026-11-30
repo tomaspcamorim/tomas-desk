@@ -19,10 +19,6 @@ export default function Navegacao() {
   return (
     <header className="navigation">
       <div className="navigation-inner">
-        <Link href="/" className="brand">
-          <span className="brand-mark">T<span>.</span></span>
-          <span>Casa do Tomás</span>
-        </Link>
         <nav aria-label="Navegação principal">
           {paginas.map(({ href, titulo, icon: Icon }) => {
             const ativo = href === "/" ? pathname === href : pathname.startsWith(href);
