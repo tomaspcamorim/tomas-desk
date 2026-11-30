@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt" data-theme="dark" data-astryx-theme="neutral">
+    <html lang="pt" data-theme="dark" data-astryx-theme="neutral" suppressHydrationWarning>
       <body className="antialiased">
         <AstryxProvider>
           <div className="app-shell">

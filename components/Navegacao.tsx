@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Box, CalendarDays, GraduationCap, LayoutGrid, Zap } from "lucide-react";
+import { Box, CalendarDays, GraduationCap, LayoutGrid, Moon, Sun, Zap } from "lucide-react";
+import { useTema } from "./AstryxProvider";
 
 const paginas = [
   { href: "/", titulo: "Início", icon: LayoutGrid },
@@ -13,6 +14,7 @@ const paginas = [
 
 export default function Navegacao() {
   const pathname = usePathname();
+  const { modo, alternar } = useTema();
 
   return (
     <header className="navigation">
@@ -33,6 +35,9 @@ export default function Navegacao() {
           <Link href="/#atalhos" className="nav-link"><Zap size={19} aria-hidden /> Atalhos</Link>
         </nav>
         <span className="nav-school-year">6.º ano</span>
+        <button type="button" className="theme-toggle" onClick={alternar} aria-label={modo === "dark" ? "Mudar para modo claro" : "Mudar para modo escuro"} title={modo === "dark" ? "Modo claro" : "Modo escuro"}>
+          {modo === "dark" ? <Sun size={19} aria-hidden /> : <Moon size={19} aria-hidden />}
+        </button>
       </div>
     </header>
   );

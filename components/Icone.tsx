@@ -1,6 +1,6 @@
 import {
   PlayCircle, Crown, Gamepad2, Printer, Trophy, GraduationCap, Calculator,
-  BookOpen, FlaskConical, Compass, Languages, Dumbbell, Star, type LucideProps,
+  BookOpen, FlaskConical, Mail, HardDrive, FileText, Presentation, Sheet, CalendarDays, Video, School, Compass, Languages, Dumbbell, Star, type LucideProps,
 } from "lucide-react";
 
 const mapa = {
@@ -17,6 +17,14 @@ const mapa = {
   ingles: Languages,
   treino: Dumbbell,
   jogo: Trophy,
+  email: Mail,
+  drive: HardDrive,
+  docs: FileText,
+  sheets: Sheet,
+  slides: Presentation,
+  agenda: CalendarDays,
+  video: Video,
+  sala: School,
   outro: Star,
 } as const;
 
