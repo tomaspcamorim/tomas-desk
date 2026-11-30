@@ -12,7 +12,7 @@
 - Os editores de impressão 3D usam a variante escura do tema Neutral, com a mesma tipografia e estilos de campos do painel.
 
 ## Páginas
-- **Início** (`/`) – linha com "Olá, Tomás." à esquerda e data e hora à direita, barra de pesquisa do Google grande e redonda por baixo, horário da semana, próximos jogos, testes e atalhos.
+- **Início** (`/`) – pesquisa do Google ao centro, saudação com a hora em destaque, horário da semana, próximos jogos, testes e atalhos.
 - **Calendário** (`/calendario`) – o calendário do Google do Tomás, com vistas Semana / Lista / Mês. O endereço está em `lib/data.ts` (`calendarioGoogle`).
 - **Centro de treino** (`/testes`) – lista todos os testes com filtro por disciplina, recordes e resumo (quantos já fez, quantos com nota máxima).
 - **Testes** (`/testes/matematica`, `/portugues`, `/ciencias`, `/descobrimentos`, `/ingles`, `/xadrez`) – perguntas de escolha múltipla com pontuação e recorde (guardado no browser).
@@ -32,7 +32,6 @@ Chrome → Definições → "Ao iniciar" → "Abrir uma página específica" →
 Coloca os ficheiros em `public/clubes/` (ver `LEIA-ME.txt` lá dentro para os nomes). Enquanto faltarem, aparece um círculo com as iniciais.
 
 ## Alterações recentes
-- 2026-11-30: Retirados o logótipo e o nome da barra de cima; nova barra do Google (redonda, com logótipo) e linha "Olá, Tomás." + data + hora por cima.
 - 2026-11-30: Modo claro/escuro, cor principal azul, hora maior, pesquisa centrada e atalhos para o Google Workspace. Publicação passa a ser pelo Vercel (removido o GitHub Pages).
 - Corrigida a exportação 3MF dos editores 3D para incluir a paleta e as atribuições de filamentos.
 - 2026-11-27: Navegação no topo e painel em três colunas nos ecrãs largos.
