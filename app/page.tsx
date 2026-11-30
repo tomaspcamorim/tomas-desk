@@ -12,12 +12,10 @@ export default async function Home() {
     <main className="dashboard">
       <Cabecalho />
       <div className="dashboard-grid">
-        <Horario jogos={jogos} />
-        <div className="dashboard-secondary">
-          <ProximoJogo jogos={jogos} />
-          <CartaoTestes />
-          <Atalhos />
-        </div>
+        <div className="dashboard-agenda"><Horario jogos={jogos} /></div>
+        <div className="dashboard-match"><ProximoJogo jogos={jogos} /></div>
+        <div className="dashboard-study"><CartaoTestes /></div>
+        <div className="dashboard-shortcuts"><Atalhos /></div>
       </div>
     </main>
   );

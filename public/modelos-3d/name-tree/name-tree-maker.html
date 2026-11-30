@@ -635,7 +635,7 @@ function buildSTL(m){
 const SAVE_SETTINGS = { layer_height: '0.28', wall_loops: '2', top_shell_layers: '3', bottom_shell_layers: '3', sparse_infill_density: '8%', sparse_infill_pattern: 'grid' };
 const SAVE_MULTI = { ...SAVE_SETTINGS, flush_into_infill: '1' };
 // items: [{name, parts:[{name, mesh, extruder}], x, y, plate?, settings?}]
-function build3MF(items, title){
+function build3MF(items, title, colours){
   const NS='xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"';
   const PNS='xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06"';
   const BNS='xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"';
@@ -643,10 +643,12 @@ function build3MF(items, title){
   const plates = {}; let id = 1;
   items.forEach((it, k) => {
     const objPath = `/3D/Objects/object_${k+1}.model`;
-    let objs = '', comps = '', parts = '';
+    const materialId = id++;
+    const palette = colours.map((colour, i) => `<base name="Filamento ${i + 1}" displaycolor="${colour.toUpperCase()}FF"/>`).join('');
+    let objs = `<basematerials id="${materialId}">${palette}</basematerials>`, comps = '', parts = '';
     for (const p of it.parts){
       const pid = id++;
-      objs += `<object id="${pid}" p:UUID="${uuid()}" type="model">${meshXML(p.mesh)}</object>`;
+      objs += `<object id="${pid}" p:UUID="${uuid()}" type="model" pid="${materialId}" pindex="${p.extruder - 1}">${meshXML(p.mesh)}</object>`;
       comps += `<component p:path="${objPath}" objectid="${pid}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>`;
       // like the slicer's own files: a single-part object carries its filament on the object only; multi-part objects
       // (one coloured part per row) carry it on every part
@@ -666,10 +668,16 @@ function build3MF(items, title){
       oids.map(o => `<model_instance><metadata key="object_id" value="${o.oid}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="${o.ident}"/></model_instance>`).join('') + `</plate>`;
   files['3D/3dmodel.model'] = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS} ${BNS} ${PNS} requiredextensions="p"><metadata name="Application">BambuStudio-01.09.00.70</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">${esc(title)}</metadata><resources>${mainRes}</resources><build p:UUID="${uuid()}">${build}</build></model>`;
   files['3D/_rels/3dmodel.model.rels'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`;
+  files['Metadata/project_settings.config'] = JSON.stringify({
+    name: 'project_settings',
+    from: 'project',
+    version: '1.9.0.70',
+    filament_colour: colours.map(colour => colour.toUpperCase()),
+  });
   files['Metadata/model_settings.config'] = `<?xml version="1.0" encoding="UTF-8"?>\n<config>${cfg}</config>`;
   files['_rels/.rels'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
   files['[Content_Types].xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>`;
-  const order = ['[Content_Types].xml','_rels/.rels','3D/3dmodel.model','3D/_rels/3dmodel.model.rels','Metadata/model_settings.config',
+  const order = ['[Content_Types].xml','_rels/.rels','3D/3dmodel.model','3D/_rels/3dmodel.model.rels','Metadata/project_settings.config','Metadata/model_settings.config',
     ...Object.keys(files).filter(f => f.startsWith('3D/Objects/'))];
   return zip(order.map(n => ({ name: n, data: enc.encode(files[n]) })));
 }
@@ -757,7 +765,14 @@ let focus = -1, anim = null;   // focused plate (−1 = all) and camera animatio
 
 // ---------- build ----------
 let model = null, layoutState = null, lastFrame = '';
-let timer; function schedule(){ clearTimeout(timer); timer = setTimeout(rebuild, 60); }
+let timer;
+function schedule(){
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    timer = undefined;
+    rebuild();
+  }, 60);
+}
 const mm = v => (Math.round(v * 10) / 10) + ' mm';
 
 // height of a tree's letters + star + year (the base plate is not counted)
@@ -1040,14 +1055,20 @@ const mesh = geoms => toMesh(THREE, mergeVertices, geoms);
 
 // returns [{fname, data}] — one file in multi mode, one file per colour in split mode
 function export3MF(){
+  if (timer !== undefined){
+    clearTimeout(timer);
+    timer = undefined;
+    rebuild();
+  }
   if (!model || !model.parts.length) return [];
   const parts = model.parts;
+  const colours = [P.c1, P.c2, P.c3, P.c4];
   if (P.mode === 'multi'){
     const PL = plateLayout(model, P.orient), n = PL.length;
     const items = PL.map(l => ({ name: `Árvore ${l.plate}`, x: l.ox + BED/2 + l.dx, y: l.oy + BED/2 + l.dy, plate: n > 1 ? l.plate : undefined,
       settings: P.fastPrint ? SAVE_MULTI : null,
       parts: l.t.parts.map((p, i) => ({ name: p.name, mesh: mesh(l.geoms[i]), extruder: p.slot })) }));
-    return [{ fname: baseName() + '.3mf', data: build3MF(items, 'Árvore de nomes') }];
+    return [{ fname: baseName() + '.3mf', data: build3MF(items, 'Árvore de nomes', colours) }];
   }
   const L = splitLayout(parts);
   const pieceItems = (pl, onPlate) => pl.pieces.map((p, i) => ({ name: p.name, settings: P.fastPrint ? SAVE_SETTINGS : null,
@@ -1056,7 +1077,7 @@ function export3MF(){
   return L.map(pl => {
     const items = pieceItems(pl, false);
     const label = model.trees.length > 1 ? `${pl.pieces.length}pecas` : pl.pieces.map(p => safe(p.name)).join('-').slice(0, 50);
-    return { fname: `${baseName()}_cor${pl.slot}_${label}.3mf`, data: build3MF(items, `Árvore de nomes – cor ${pl.slot}`) };
+    return { fname: `${baseName()}_cor${pl.slot}_${label}.3mf`, data: build3MF(items, `Árvore de nomes – cor ${pl.slot}`, colours) };
   });
 }
 window.__ntree = { export3MF, get model(){ return model; }, get layout(){ return layoutState; }, P: () => P, mesh, partGeoms };

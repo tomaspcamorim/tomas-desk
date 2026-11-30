@@ -15,23 +15,25 @@ export default function Navegacao() {
   const pathname = usePathname();
 
   return (
-    <aside className="navigation">
-      <Link href="/" className="brand">
-        <span className="brand-mark">T<span>.</span></span>
-        <span>Casa do <br />Tomás</span>
-      </Link>
-      <nav aria-label="Navegação principal">
-        {paginas.map(({ href, titulo, icon: Icon }) => {
-          const ativo = href === "/" ? pathname === href : pathname.startsWith(href);
-          return (
-            <Link key={href} href={href} className="nav-link" aria-current={ativo ? (pathname === href ? "page" : "location") : undefined}>
-              <Icon size={19} aria-hidden /> {titulo}
-            </Link>
-          );
-        })}
-        <Link href="/#atalhos" className="nav-link"><Zap size={19} aria-hidden /> Atalhos</Link>
-      </nav>
-      <div className="nav-footer">6.º ano</div>
-    </aside>
+    <header className="navigation">
+      <div className="navigation-inner">
+        <Link href="/" className="brand">
+          <span className="brand-mark">T<span>.</span></span>
+          <span>Casa do Tomás</span>
+        </Link>
+        <nav aria-label="Navegação principal">
+          {paginas.map(({ href, titulo, icon: Icon }) => {
+            const ativo = href === "/" ? pathname === href : pathname.startsWith(href);
+            return (
+              <Link key={href} href={href} className="nav-link" aria-current={ativo ? (pathname === href ? "page" : "location") : undefined}>
+                <Icon size={19} aria-hidden /> {titulo}
+              </Link>
+            );
+          })}
+          <Link href="/#atalhos" className="nav-link"><Zap size={19} aria-hidden /> Atalhos</Link>
+        </nav>
+        <span className="nav-school-year">6.º ano</span>
+      </div>
+    </header>
   );
 }

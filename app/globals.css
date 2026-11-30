@@ -88,30 +88,31 @@ body {
   outline-offset: 3px;
 }
 
-.app-shell {
-  display: grid;
-  grid-template-columns: 212px minmax(0, 1fr);
-  min-height: 100dvh;
-}
+.app-shell { min-height: 100dvh; }
 
 .navigation {
   position: sticky;
   top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 44px;
-  height: 100dvh;
-  padding: 28px 18px 24px;
+  z-index: 10;
   background: var(--surface);
   color: var(--muted);
-  border-inline-end: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.navigation-inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 4vw, 56px);
+  max-width: 1540px;
+  margin-inline: auto;
+  padding: 10px clamp(22px, 3vw, 48px);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 8px;
+  white-space: nowrap;
   color: var(--foreground);
   font-size: 1.14rem;
   font-weight: 650;
@@ -132,7 +133,7 @@ body {
 }
 
 .brand-mark span { color: #bfd99f; }
-.navigation nav { display: grid; gap: 5px; }
+.navigation nav { display: flex; flex-wrap: wrap; gap: 5px; }
 
 .nav-link {
   display: flex;
@@ -147,13 +148,9 @@ body {
 .nav-link:hover { background: var(--surface-2); color: var(--foreground); }
 .nav-link[aria-current] { background: var(--nav-active); color: var(--nav-active-ink); font-weight: 700; }
 
-.nav-footer {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: auto;
-  padding: 16px 8px 0;
-  border-top: 1px solid var(--line);
+.nav-school-year {
+  margin-left: auto;
+  white-space: nowrap;
   font-size: .85rem;
 }
 
@@ -210,13 +207,18 @@ body {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(270px, 1fr);
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) minmax(0, .9fr);
+  grid-template-rows: min-content 1fr;
+  grid-template-areas: "agenda match study" "agenda shortcuts study";
   align-items: start;
   gap: 20px;
   margin-top: 20px;
 }
 
-.dashboard-secondary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.dashboard-agenda { grid-area: agenda; }
+.dashboard-match { grid-area: match; }
+.dashboard-study { grid-area: study; }
+.dashboard-shortcuts { grid-area: shortcuts; }
 .dashboard-panel { padding: 20px; }
 
 .panel-heading {
@@ -321,7 +323,7 @@ body {
 .match-countdown { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-top: 12px; padding-top: 9px; border-top: 1px solid #507552; color: #e1eadc; font-size: .78rem; }
 .match-countdown strong { color: #cce6ac; font: 700 1.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 
-.study-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.study-grid { display: grid; gap: 8px; }
 .study-link, .shortcut-link, .group.cartao {
   --subject-ink: color-mix(in srgb, var(--c, #5270d4) 45%, #192c40);
 }
@@ -362,28 +364,36 @@ body {
 .shortcut-arrow { margin-left: auto; }
 .shortcut-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .shortcut-link { min-height: 52px; font-weight: 550; }
-#atalhos { scroll-margin-top: 16px; }
+#atalhos { scroll-margin-top: 84px; }
 
-@media (max-width: 1190px) {
-  .dashboard-grid { grid-template-columns: minmax(0, 1.5fr) minmax(255px, 1fr); }
-  .shortcut-grid { grid-template-columns: 1fr; }
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(270px, 1fr);
+    grid-template-rows: min-content min-content 1fr;
+    grid-template-areas: "agenda match" "agenda study" "agenda shortcuts";
+  }
 }
 
-@media (max-width: 980px) {
-  .app-shell { grid-template-columns: minmax(0, 1fr); }
-  .navigation { position: static; border-inline-end: 0; border-bottom: 1px solid var(--line); height: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px; }
-  .navigation nav { display: flex; flex-wrap: wrap; }
-  .nav-footer { display: none; }
-  .shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 820px) and (max-width: 1100px) {
+  .study-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 850px) {
+  .nav-school-year { display: none; }
 }
 
 @media (max-width: 720px) {
-  .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
-  .dashboard-secondary { gap: 14px; }
-  .navigation { flex-wrap: wrap; padding-inline: 16px; }
-  .brand { padding: 0; }
-  .brand br { display: none; }
+  .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "agenda" "match" "study" "shortcuts";
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .navigation { position: static; }
+  .navigation-inner { flex-wrap: wrap; gap: 8px; padding-inline: 16px; }
   .navigation nav { flex: 1 0 100%; min-width: 0; }
+  #atalhos { scroll-margin-top: 16px; }
   .nav-link { justify-content: center; flex: 1; gap: 5px; padding: 0 5px; font-size: .78rem; }
   .nav-link svg { width: 15px; }
   .dashboard { padding-inline: 14px; }
@@ -397,8 +407,8 @@ body {
   .week-tabs { gap: 4px; }
 }
 
-@media (max-width: 390px) {
-  .study-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 440px) and (max-width: 720px) {
+  .study-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Tool library and linked pages share the dashboard spacing and typographic scale. */

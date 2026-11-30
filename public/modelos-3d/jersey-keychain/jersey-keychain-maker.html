@@ -85,7 +85,7 @@ OLIVEIRA, 11</textarea></label>
         <label>Filamento 2<input id="c2" type="color" value="#ffffff"></label>
         <label>Filamento 3<input id="c3" type="color" value="#000000"></label>
       </div>
-      <div class="note" style="margin:-4px 0 10px">Usa as mesmas cores de filamento que configuraste no fatiador.</div>
+      <div class="note" style="margin:-4px 0 10px">As cores selecionadas são guardadas no ficheiro 3MF.</div>
       <div class="row">
         <label>Camisola<select id="baseFil"><option value="1">Filamento 1</option><option value="2">Filamento 2</option><option value="3">Filamento 3</option></select></label>
         <label>Padrão<select id="stripeFil"><option value="1">Filamento 1</option><option value="2">Filamento 2</option><option value="3">Filamento 3</option></select></label>
@@ -519,9 +519,8 @@ function build3MF(items, colours){
     const materialId = id++;
     const palette = colours.map((colour,i) => `<base name="Filamento ${i+1}" displaycolor="${colour.toUpperCase()}FF"/>`).join('');
     let objs=`<basematerials id="${materialId}">${palette}</basematerials>`, comps='', parts='';
-    const pids=[];
     for(const p of it.parts){
-      const pid=id++; pids.push(pid);
+      const pid=id++;
       objs += `<object id="${pid}" p:UUID="${uuid()}" type="model" pid="${materialId}" pindex="${p.extruder-1}">${meshXML(p.mesh)}</object>`;
       comps += `<component p:path="${objPath}" objectid="${pid}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>`;
       parts += `<part id="${pid}" subtype="normal_part"><metadata key="name" value="${esc(p.name)}"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="${p.extruder}"/></part>`;
@@ -530,15 +529,21 @@ function build3MF(items, colours){
     files[objPath.slice(1)] = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="pt-PT" ${NS} ${BNS} ${PNS} requiredextensions="p"><metadata name="BambuStudio:3mfVersion">1</metadata><resources>${objs}</resources><build/></model>`;
     mainRes += `<object id="${oid}" p:UUID="${uuid()}" type="model"><components>${comps}</components></object>`;
     build += `<item objectid="${oid}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 ${it.x.toFixed(3)} ${it.y.toFixed(3)} 0" printable="1"/>`;
-    cfg += `<object id="${oid}"><metadata key="name" value="${esc(it.name)}"/><metadata key="extruder" value="1"/>${Object.entries(it.settings||{}).map(([k,v])=>`<metadata key="${k}" value="${esc(v)}"/>`).join('')}${parts}</object>`;
+    cfg += `<object id="${oid}"><metadata key="name" value="${esc(it.name)}"/><metadata key="extruder" value="${it.parts[0].extruder}"/>${Object.entries(it.settings||{}).map(([k,v])=>`<metadata key="${k}" value="${esc(v)}"/>`).join('')}${parts}</object>`;
     objXML += `<Relationship Target="${objPath}" Id="rel-${k+1}" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>`;
   });
   files['3D/3dmodel.model'] = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="pt-PT" ${NS} ${BNS} ${PNS} requiredextensions="p"><metadata name="Application">BambuStudio-01.09.00.70</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">Porta-chaves de camisola</metadata><resources>${mainRes}</resources><build p:UUID="${uuid()}">${build}</build></model>`;
   files['3D/_rels/3dmodel.model.rels'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${objXML}</Relationships>`;
+  files['Metadata/project_settings.config'] = JSON.stringify({
+    name: 'project_settings',
+    from: 'project',
+    version: '1.9.0.70',
+    filament_colour: colours.map(colour => colour.toUpperCase()),
+  });
   files['Metadata/model_settings.config'] = `<?xml version="1.0" encoding="UTF-8"?>\n<config>${cfg}</config>`;
   files['_rels/.rels'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
   files['[Content_Types].xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>`;
-  const order = ['[Content_Types].xml','_rels/.rels','3D/3dmodel.model','3D/_rels/3dmodel.model.rels','Metadata/model_settings.config',
+  const order = ['[Content_Types].xml','_rels/.rels','3D/3dmodel.model','3D/_rels/3dmodel.model.rels','Metadata/project_settings.config','Metadata/model_settings.config',
     ...Object.keys(files).filter(f=>f.startsWith('3D/Objects/'))];
   return zip(order.map(n=>({name:n, data:enc.encode(files[n])})));
 }

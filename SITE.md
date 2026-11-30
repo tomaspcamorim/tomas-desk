@@ -32,6 +32,8 @@ Chrome → Definições → "Ao iniciar" → "Abrir uma página específica" →
 Coloca os ficheiros em `public/clubes/` (ver `LEIA-ME.txt` lá dentro para os nomes). Enquanto faltarem, aparece um círculo com as iniciais.
 
 ## Alterações recentes
+- Corrigida a exportação 3MF dos editores 3D para incluir a paleta e as atribuições de filamentos.
+- 2026-11-27: Navegação no topo e painel em três colunas nos ecrãs largos.
 - 2026-11-27: Aplicado o sistema de design Astryx ao painel, calendário, testes, biblioteca e editores 3D.
 - 2026-11-27: Novo painel com horário em destaque, navegação partilhada e disposição adaptada a ecrãs pequenos.
 - 2026-11-27: Horário real da escola (aulas, horas e salas, de segunda a sexta), lido da foto.
