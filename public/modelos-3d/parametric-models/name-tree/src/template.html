@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Árvore de Nomes</title>
+<link rel="stylesheet" href="../studio/workspace.css">
+</head>
+<body>
+<div class="app" data-panel="contents">
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="Catálogo de modelos" title="Catálogo de modelos"><span class="brand-mark">t</span><span class="brand-word">tomas<span class="brand-dot">.</span>shop3d</span></a>
+    <details class="tool-picker"><summary aria-label="Escolher ferramenta · Árvore de Nomes"><h1>Árvore de Nomes</h1></summary><nav aria-label="Escolher ferramenta"><a href="../jersey-keychain/jersey-keychain-maker.html">Jersey workshop</a><a href="../name-tree/name-tree-maker.html" aria-current="page">Árvore de Nomes</a></nav></details>
+    <div class="top-actions"><button class="btn secondary" id="expStl" title="Transferir um STL por cor">STLs</button><button class="btn primary" id="exp"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span id="exportLabel">Exportar 3MF</span></button></div>
+  </header>
+  <div class="panel-tabs" role="group" aria-label="Painéis">
+    <button data-show-panel="contents" aria-controls="modelPanel" aria-pressed="true">Modelo</button>
+    <button data-show-panel="properties" aria-controls="propertiesPanel" aria-pressed="false">Propriedades</button>
+  </div>
+  <aside class="panel contents" id="modelPanel" aria-labelledby="modelTitle">
+    <h2 id="modelTitle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h6l2 2h10v12H3z"/></svg>Modelo</h2>
+    <details class="sec" id="s_names" open><summary>Nomes</summary><div class="body">
+      <label>Um por linha. Acrescente <b>: 3</b> para forçar um slot.
+        <textarea id="names" spellcheck="false"></textarea></label>
+      <label class="chk" style="margin-top:-4px"><input id="autoOrder" type="checkbox"> Ordenar por tamanho (mais curto em cima)</label>
+      <div class="note" id="orderNote" style="margin:-6px 0 10px"></div>
+      <div class="row">
+        <label>Ano / texto de baixo<input id="year" type="text" maxlength="12"></label>
+        <label>Letra<select id="font"></select></label>
+      </div>
+    </div></details>
+    <details class="sec" id="s_tree2"><summary>Mais árvores (mesmas placas)</summary><div class="body">
+      <label>Árvores nos mesmos ficheiros<select id="trees"><option value="1">1 árvore</option><option value="2">2 árvores</option><option value="3">3 árvores</option><option value="4">4 árvores</option></select></label>
+      <div id="t2Set" style="display:none">
+        <div class="row">
+          <label style="flex:2">Árvore 2 — nomes (vazio = cópia da árvore 1)
+            <textarea id="names2" spellcheck="false" style="min-height:80px" placeholder="(igual à árvore 1)"></textarea></label>
+        </div>
+        <label>Ano da árvore 2<input id="year2" type="text" maxlength="12" placeholder="(igual à árvore 1)"></label>
+        <div class="note" id="orderNote2" style="margin:-4px 0 12px"></div>
+      </div>
+      <div id="t3Set" style="display:none">
+        <div class="row">
+          <label style="flex:2">Árvore 3 — nomes (vazio = cópia da árvore 1)
+            <textarea id="names3" spellcheck="false" style="min-height:80px" placeholder="(igual à árvore 1)"></textarea></label>
+        </div>
+        <label>Ano da árvore 3<input id="year3" type="text" maxlength="12" placeholder="(igual à árvore 1)"></label>
+        <div class="note" id="orderNote3" style="margin:-4px 0 12px"></div>
+      </div>
+      <div id="t4Set" style="display:none">
+        <div class="row">
+          <label style="flex:2">Árvore 4 — nomes (vazio = cópia da árvore 1)
+            <textarea id="names4" spellcheck="false" style="min-height:80px" placeholder="(igual à árvore 1)"></textarea></label>
+        </div>
+        <label>Ano da árvore 4<input id="year4" type="text" maxlength="12" placeholder="(igual à árvore 1)"></label>
+        <div class="note" id="orderNote4" style="margin:-4px 0 12px"></div>
+      </div>
+      <div class="note">Todas as árvores partilham as restantes definições. No modo um ficheiro por cor, cada placa leva as peças de todas as árvores, por isso as placas ficam mais cheias e troca de filamento menos vezes.</div>
+    </div></details>
+    <details class="sec" id="s_letters"><summary>Letras e barras</summary><div class="body">
+      <div class="row">
+        <label class="chk" style="margin-top:4px"><input id="uppercase" type="checkbox"> MAIÚSCULAS</label>
+        <label>Letras<select id="fit"><option value="stretch">Esticar à forma da árvore</option><option value="natural">Largura natural</option></select></label>
+      </div>
+      <label>Espaçamento <span class="val" id="v_tracking"></span><input id="tracking" type="range" min="-0.1" max="0.15" step="0.005"></label>
+      <div class="row">
+        <label class="chk" style="margin-top:4px"><input id="bars" type="checkbox"> Barras (como a referência)</label>
+        <label>Altura da barra (mm)<input id="barH" type="number" min="0.4" max="5" step="0.1"></label>
+      </div>
+      <label>Espessura das barras <span class="val" id="v_barDepth"></span><input id="barDepth" type="range" min="0.3" max="1" step="0.05"></label>
+      <div class="note" style="margin:-6px 0 8px">As barras ficam rentes atrás e recuadas à frente, por isso as letras sobressaem e leem-se melhor. As costas são sempre planas.</div>
+      <div class="note" style="margin-top:-6px">Uma barra por cima de cada nome, outra por baixo do último nome e uma base por baixo do ano, todas rentes às letras — mantêm o espaçamento real das letras e fazem de cada nome uma só peça.</div>
+    </div></details>
+    <details class="sec" id="s_star"><summary>Estrela</summary><div class="body">
+      <label class="chk"><input id="star" type="checkbox"> Estrela no topo</label>
+      <div class="row" id="starSet">
+        <label>Tamanho <span class="val" id="v_starSize"></span><input id="starSize" type="range" min="8" max="80" step="1"></label>
+        <label>Volume <span class="val" id="v_starInner"></span><input id="starInner" type="range" min="0.3" max="0.7" step="0.01"></label>
+      </div>
+      <label id="sinkSet">Enterrar na linha de cima <span class="val" id="v_starSink"></span><input id="starSink" type="range" min="0" max="0.6" step="0.02"></label>
+    </div></details>
+    <details class="sec" id="yearSet"><summary>Ano (tronco)</summary><div class="body">
+      <div class="row">
+        <label>Largura <span class="val" id="v_yearW"></span><input id="yearW" type="range" min="5" max="200" step="1"></label>
+        <label>Altura <span class="val" id="v_yearH"></span><input id="yearH" type="range" min="4" max="50" step="0.5"></label>
+      </div>
+    </div></details>
+    <details class="sec" id="baseFs"><summary>Placa de base (só em pé)</summary><div class="body">
+      <label class="chk"><input id="base" type="checkbox"> Adicionar placa de base por baixo do tronco</label>
+      <div class="row" id="baseSet">
+        <label>Altura<input id="baseH" type="number" min="1" max="10" step="0.2"></label>
+        <label>Margem<input id="baseMargin" type="number" min="0" max="30" step="0.5"></label>
+      </div>
+    </div></details>
+  </aside>
+  <main class="stage" aria-labelledby="plateTitle">
+    <div class="canvas-bar"><h2 id="plateTitle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 10 6-10 6L2 9zM2 13l10 6 10-6"/></svg>Placa de impressão</h2><span class="bed-size">250 × 250 mm</span></div>
+    <div class="viewport">
+      <div id="view"></div>
+      <div class="platenav" id="plateNav"></div>
+      <div class="dock" role="group" aria-label="Vista 3D"><button class="icon-btn" id="zoomOut" title="Reduzir" aria-label="Reduzir"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button class="icon-btn" id="zoomIn" title="Ampliar" aria-label="Ampliar"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></button>
+<button class="icon-btn" id="fitView" title="Enquadrar modelo" aria-label="Enquadrar modelo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+</div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+    <div class="statusbar"><div class="hud" id="hud"></div></div>
+  </main>
+  <aside class="panel properties" id="propertiesPanel" aria-labelledby="propertiesTitle">
+    <h2 id="propertiesTitle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Propriedades</h2>
+    <fieldset><legend>Impressão</legend>
+      <span class="field-label">Posição na placa</span>
+      <div class="tabs"><button id="oFlat" class="on">Deitada</button><button id="oStand">De pé</button></div>
+      <span class="field-label">Organização dos ficheiros</span>
+      <div class="tabs"><button id="mMulti" class="on">Multicor</button><button id="mSplit">Um ficheiro por cor</button></div>
+      <label class="opt" id="faceDownOpt" title="A frente das letras fica em cima da cama: acabamento liso (ou texturado) da placa na face visível. O texto fica espelhado visto de cima — é o normal quando se imprime de face para baixo."><input id="faceDown" type="checkbox"> Face para baixo</label>
+      <label class="opt" title="Camadas de 0,28 mm · 2 paredes · 3 camadas em cima / 3 em baixo · enchimento grelha 8 %; na impressão multicor a purga das trocas de cor vai para o enchimento. Só nestes objetos — os seus perfis da S1 ficam como estão."><input id="fastPrint" type="checkbox"> Rápido e poupado</label>
+    </fieldset>
+    <details class="sec" id="s_colours" open><summary>Cores (slots do ACE Pro)</summary><div class="body">
+      <div class="row">
+        <label>Slot 1<input id="c1" type="color"></label>
+        <label>Slot 2<input id="c2" type="color"></label>
+        <label>Slot 3<input id="c3" type="color"></label>
+        <label>Slot 4<input id="c4" type="color"></label>
+      </div>
+      <div class="row">
+        <label>Linhas A<select id="slotA" class="slot"></select></label>
+        <label>Linhas B<select id="slotB" class="slot"></select></label>
+        <label>Estrela<select id="starSlot" class="slot"></select></label>
+      </div>
+      <div class="row">
+        <label>Ano<select id="yearSlot" class="slot"></select></label>
+        <label>Base<select id="baseSlot" class="slot"></select></label>
+        <span></span>
+      </div>
+      <div class="note" style="margin-top:-4px">As linhas alternam A / B. Peças que se tocam (base, ano, nomes, estrela) nunca ficam com a mesma cor.</div>
+    </div></details>
+    <details class="sec" id="s_size"><summary>Tamanho da árvore (mm)</summary><div class="body">
+      <div class="row">
+        <label>Largura em cima <span class="val" id="v_topW"></span><input id="topW" type="range" min="15" max="200" step="1"></label>
+        <label>Largura em baixo <span class="val" id="v_botW"></span><input id="botW" type="range" min="20" max="240" step="1"></label>
+      </div>
+      <div class="row">
+        <label>Altura da linha <span class="val" id="v_letterH"></span><input id="letterH" type="range" min="6" max="60" step="0.5"></label>
+        <label>Crescer para baixo <span class="val" id="v_growth"></span><input id="growth" type="range" min="0" max="1.5" step="0.05"></label>
+      </div>
+      <div class="row">
+        <label>Espessura em cima<input id="tTop" type="number" min="1" max="60" step="0.5"></label>
+        <label>Espessura na base<input id="tBot" type="number" min="1" max="60" step="0.5"></label>
+      </div>
+      <div class="note" style="margin-top:-6px">Mais grossa em baixo para ficar de pé sozinha. 6 → 12 mm imprime ~40 % mais depressa que a referência (10 → 20 mm). Valores iguais = placa plana.</div>
+      <label style="margin-top:10px">Altura final (mm) — 0 = usar os tamanhos acima<input id="height" type="number" min="0" max="250" step="1"></label>
+      <div class="note" id="heightNote" style="margin-top:-6px"></div>
+    </div></details>
+    <details class="sec" id="s_conn"><summary>Encaixes para colar (um ficheiro por cor)</summary><div class="body">
+      <div class="row" id="connSet">
+        <label class="chk" style="margin-top:4px"><input id="connectors" type="checkbox"> Encaixes para colar</label>
+        <label>Largura do pino (mm)<input id="pinW" type="number" min="1" max="10" step="0.5"></label>
+      </div>
+      <div class="row" id="connSet2">
+        <label>Profundidade do pino (da espessura)<input id="pinDepth" type="number" min="0.2" max="0.8" step="0.05"></label>
+        <label>Folga de encaixe (mm)<input id="pinGap" type="number" min="0" max="0.6" step="0.05"></label>
+      </div>
+      <div class="note" id="pinNote" style="margin:-6px 0 8px"></div>
+    </div></details>
+    <details class="sec" id="s_costs"><summary>Preços e tempos de impressão</summary><div class="body">
+      <div class="row" style="margin-top:10px">
+        <label>Preço do PLA (€ por kg)<input id="plaPrice" type="number" min="0" max="200" step="0.5"></label>
+        <label>Tempo de máquina (€ por hora)<input id="hourRate" type="number" min="0" max="50" step="0.05"></label>
+      </div>
+      <div class="row">
+        <label>Tempo por troca de cor (s)<input id="swapSec" type="number" min="0" max="600" step="5"></label>
+        <label>Purga por troca (g)<input id="purgeG" type="number" min="0" max="5" step="0.05"></label>
+      </div>
+      <div class="note" style="margin-top:-6px">Ajuste com os valores do seu fatiador (estatísticas da placa) para estimativas mais certas.</div>
+    </div></details>
+    <details class="notes" id="notesBox"><summary id="estSum"></summary>
+      <div class="nbody"><div id="estNote"></div><div id="orientNote"></div><div id="modeNote"></div></div></details>
+
+  </aside>
+</div>
+<script src="../studio/workspace.js"></script>
+
+<script>
+// remember which sidebar sections are open (per browser)
+(() => { const KEY = 'ntree_open'; let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) {}
+  document.querySelectorAll('details.sec').forEach(d => { if (d.id in st) d.open = st[d.id];
+    d.addEventListener('toggle', () => { st[d.id] = d.open; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} }); }); })();
+</script>
+<script src="../studio/vendor/model-libraries.js"></script>
+<script type="module">
+const { THREE, OrbitControls, mergeVertices, opentype, polygonClipping } = window.modelLibraries;
+const PC = polygonClipping;
+
+const DEFAULTS = {
+  names: 'ANA\nDAVID\nMAMA\nPAPA', year: '2025', font: 'impact', uppercase: true, autoOrder: true, fit: 'stretch', tracking: 0, bars: true, barH: 2, barDepth: 0.6,
+  connectors: true, pinW: 3, pinDepth: 0.5, pinGap: 0.2,
+  topW: 18, botW: 57, letterH: 11, growth: 1.2, tTop: 6, tBot: 12,
+  star: true, starSize: 13, starInner: 0.48, starSink: 0.18,
+  yearW: 28, yearH: 12,
+  base: false, baseH: 3, baseMargin: 4,
+  slotA: 1, slotB: 2, starSlot: 3, yearSlot: 1, baseSlot: 1,
+  c1: '#2f6b3a', c2: '#b3262d', c3: '#e8c440', c4: '#f2f2f2',
+  trees: 1, names2: '', year2: '', names3: '', year3: '', names4: '', year4: '', fastPrint: true, faceDown: false, height: 0, plaPrice: 12, hourRate: 0.5, swapSec: 80, purgeG: 0.6,
+  orient: 'flat', mode: 'multi',
+};
+const BED = 250;
+
+// ===================== 2D geometry (polygon-clipping MultiPolygons, [x, z]) =====================
+function pathRings(path, N = 8){
+  const rings = []; let r = null, px = 0, py = 0;
+  const add = (x, y) => { r.push([x, -y]); px = x; py = y; };
+  const close = () => { if (r && r.length > 2) rings.push(r); r = null; };
+  for (const c of path.commands){
+    if (c.type === 'M'){ close(); r = []; add(c.x, c.y); }
+    else if (c.type === 'L') add(c.x, c.y);
+    else if (c.type === 'Q'){ const x0 = px, y0 = py; for (let k = 1; k <= N; k++){ const t = k/N, u = 1-t;
+      add(u*u*x0 + 2*u*t*c.x1 + t*t*c.x, u*u*y0 + 2*u*t*c.y1 + t*t*c.y); } }
+    else if (c.type === 'C'){ const x0 = px, y0 = py; for (let k = 1; k <= N; k++){ const t = k/N, u = 1-t;
+      add(u*u*u*x0 + 3*u*u*t*c.x1 + 3*u*t*t*c.x2 + t*t*t*c.x, u*u*u*y0 + 3*u*u*t*c.y1 + 3*u*t*t*c.y2 + t*t*t*c.y); } }
+    else if (c.type === 'Z') close();
+  }
+  close();
+  return rings.map(rr => rr.filter((p, i) => { const q = rr[(i+1) % rr.length]; return Math.hypot(p[0]-q[0], p[1]-q[1]) > 1e-6; }))
+              .filter(rr => rr.length > 2);
+}
+// Glyph by glyph with the font's own spacing (advance + kerning) plus optional tracking (em).
+// Even-odd fill per glyph (xor), union across glyphs. The bars (see textRow) hold the letters together.
+function textMP(font, text, size, tracking){
+  const glyphs = font.stringToGlyphs(text), sc = size / font.unitsPerEm, polys = [];
+  let x = 0;
+  glyphs.forEach((g, i) => {
+    if (i > 0) x += font.getKerningValue(glyphs[i-1], g) * sc;
+    const rings = pathRings(g.getPath(x, 0, size));
+    if (rings.length){ try { const mp = rings.length === 1 ? [[rings[0]]] : PC.xor(...rings.map(r => [r])); if (mp.length) polys.push(mp); } catch(e){} }
+    x += g.advanceWidth * sc + tracking * size;
+  });
+  if (!polys.length) return [];
+  return polys.length === 1 ? polys[0] : PC.union(...polys);
+}
+const mapMP = (mp, f) => mp.map(poly => poly.map(ring => ring.map(f)));
+function bbox(mp){ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for (const poly of mp) for (const ring of poly) for (const [x,y] of ring){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  return {x0,y0,x1,y1,w:x1-x0,h:y1-y0}; }
+function capHeight(font){
+  const ch = font.tables.os2 && font.tables.os2.sCapHeight;
+  if (ch > 0) return ch;
+  const bb = font.charToGlyph('H').getBoundingBox(); return bb.y2 || font.unitsPerEm * 0.7;
+}
+const rect = (x0, z0, x1, z1) => [[[x0, z0], [x1, z0], [x1, z1], [x0, z1], [x0, z0]]];
+const area = mp => { let a = 0; for (const poly of mp) poly.forEach((r, k) => { let s = 0; for (let i = 0; i < r.length - 1; i++) s += r[i][0]*r[i+1][1] - r[i+1][0]*r[i][1]; a += Math.abs(s) / 2 * (k ? -1 : 1); }); return a; };
+const band = (z0, z1) => [[[-1e4, z0], [1e4, z0], [1e4, z1], [-1e4, z1], [-1e4, z0]]];
+
+// text laid into a row: cap height = H exactly, flat top/bottom so rows sit flush on each other
+function textRow(font, text, W, H, z0, P, wantTop = false, wantBot = false){
+  let mp = textMP(font, text, 100, P.tracking);
+  if (!mp.length) return null;
+  const cap = capHeight(font) * 100 / font.unitsPerEm;
+  const bb = bbox(mp), sz = H / cap, sx = P.fit === 'stretch' ? W / bb.w : sz, cx = (bb.x0 + bb.x1) / 2;
+  mp = mapMP(mp, ([x, y]) => [(x - cx) * sx, y * sz + z0]);
+  mp = PC.intersection(mp, band(z0, z0 + H));
+  if (!mp.length) return null;
+  // full-width bars on top and bottom keep the letters at their real spacing and make the name one piece
+  // bars like the reference: flush with the text (outermost letter edges, top/bottom edge of the row)
+  let barTop = 0, barBot = 0, barOnly = [];
+  if (P.bars){ const h = Math.min(P.barH, H / 3), add = [];
+    // each bar ends exactly where the letters end at that height (no corners sticking out past slanted letters)
+    const span = (za, zb) => { const cut = PC.intersection(mp, band(za, zb)); const b = bbox(cut.length ? cut : mp); return [b.x0, b.x1]; };
+    if (wantTop){ barTop = h; const [a, b] = span(z0 + H - h, z0 + H); add.push(rect(a, z0 + H - h, b, z0 + H)); }
+    if (wantBot){ barBot = h; const [a, b] = span(z0, z0 + h); add.push(rect(a, z0, b, z0 + h)); }
+    // barOnly = the bits of the bars not covered by letters: these get the (thinner) bar thickness
+    if (add.length){ const bars = PC.union(...add); barOnly = PC.difference(bars, mp); mp = PC.union(mp, bars); } }
+  return { mp, w: bbox(mp).w, barTop, barBot, barOnly };
+}
+function starMP(R, inner, cz){
+  const ring = [];
+  for (let k = 0; k < 10; k++){ const a = Math.PI/2 + k * Math.PI/5, r = k % 2 ? R * inner : R; ring.push([r * Math.cos(a), cz + r * Math.sin(a)]); }
+  ring.push(ring[0]); return [[ring]];
+}
+function roundRect(x0, y0, x1, y1, r){
+  r = Math.max(0, Math.min(r, (x1-x0)/2 - 0.01, (y1-y0)/2 - 0.01)); const ring = [];
+  const arc = (cx, cy, a0) => { for (let k = 0; k <= 8; k++){ const a = a0 + k * Math.PI/16; ring.push([cx + r*Math.cos(a), cy + r*Math.sin(a)]); } };
+  arc(x1-r, y0+r, -Math.PI/2); arc(x1-r, y1-r, 0); arc(x0+r, y1-r, Math.PI/2); arc(x0+r, y0+r, Math.PI);
+  ring.push(ring[0]); return [[ring]];
+}
+
+// ===================== model =====================
+// part: {name, slot, kind:'text'|'base', mp}
+//  text parts: mp is the front outline in the (x, z) plane; thickness comes from P.thick(z) (a wedge, like the reference)
+//  base: mp is a footprint in the (x, y) plane, only used when standing up
+function parseNames(P){
+  return P.names.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(.*?)\s*[:|]\s*([1-4])\s*$/);
+    let text = m ? m[1] : l; if (P.uppercase) text = text.toLocaleUpperCase();
+    return { text, slot: m ? +m[2] : 0 };
+  }).filter(e => e.text);
+}
+// natural width of a name in the chosen font (advance widths + kerning + tracking), for sorting
+const textWidth = (font, text, P) => font.getAdvanceWidth(text, 100, { kerning: true }) + P.tracking * 100 * Math.max(0, [...text].length - 1);
+function orderedNames(font, P){
+  const rows = parseNames(P);
+  if (!P.autoOrder) return rows;
+  // shortest on top, longest at the bottom → a tree shape whatever order they were typed in (ties keep typed order)
+  return rows.map((r, i) => ({ r, i, w: textWidth(font, r.text, P) })).sort((a, b) => a.w - b.w || a.i - b.i).map(o => o.r);
+}
+// Two touching pieces never get the same colour. Stack, bottom → top: base plate (standing only), year, names, star.
+// Names alternate A / B starting from the bottom, with the bottom name picking whichever of A / B differs from the
+// piece under it (keeping the top name on A when it can, like the reference). A name forced with ": n" keeps its slot
+// and the alternation continues from it. A final pass fixes anything still touching its own colour (e.g. A = B, or a
+// forced slot) by picking another slot that differs from both neighbours, and says so.
+function assignColours(parts, P, warn){
+  const stack = [...parts.filter(p => p.kind === 'base'), ...parts.filter(p => p.kind === 'text')];
+  const rows = stack.filter(p => p.isRow), A = P.slotA, B = P.slotB, other = s => s === A ? B : A;
+  const prefs = [A, B, P.starSlot, P.yearSlot, P.baseSlot, 1, 2, 3, 4];
+  if (rows.length){
+    // walk up: each name avoids the piece under it AND a forced slot right above it, preferring the A/B alternation
+    let want = (rows.length - 1) % 2 === 0 ? A : B;     // so the top name lands on A when nothing is in the way
+    for (let k = 0; k < rows.length; k++){
+      const r = rows[k], i = stack.indexOf(r), below = stack[i - 1], above = stack[i + 1];
+      if (r.forced){ r.slot = r.forced; want = other(r.slot); continue; }
+      const avoid = new Set([below && below.slot, above && (above.forced || (!above.isRow && above.slot))].filter(Boolean));
+      r.slot = [want, other(want), ...prefs].find(s => !avoid.has(s)) ?? want;
+      if (r.slot !== A && r.slot !== B) warn.push(`${r.name} usa o slot ${r.slot} para não tocar numa peça da mesma cor.`);
+      want = other(r.slot);
+    }
+  }
+  for (let i = 1; i < stack.length; i++){
+    const prev = stack[i - 1], cur = stack[i], next = stack[i + 1];
+    if (cur.slot !== prev.slot) continue;
+    if (prev.kind === 'base'){            // the base plate gives way, not the year
+      const pick = prefs.find(s => s !== cur.slot); warn.push(`A placa de base passou para o slot ${pick} para não ter a mesma cor que ${cur.name}.`); prev.slot = pick; continue; }
+    const pick = prefs.find(s => s !== prev.slot && (!next || s !== next.slot));
+    if (pick === undefined) continue;
+    warn.push(`${cur.name} passou para o slot ${pick} para não ter a mesma cor que ${prev.name}.`);
+    cur.slot = pick;
+  }
+}
+function buildTree(font, P){
+  const rows = orderedNames(font, P), n = rows.length, parts = [], warn = [];
+  const standing = P.orient === 'standing', useBase = standing && P.base;
+  const z0 = useBase ? P.baseH : 0;
+  let z = z0, maxW = 0, botRowW = 0;
+  // trunk: the year sits under the bottom row
+  const year = (P.uppercase ? P.year.toLocaleUpperCase() : P.year).trim();
+  let yearW = 0;
+  if (year){
+    const r = textRow(font, year, P.yearW, P.yearH, z, P, false, true);   // base bar under the year: it stands flat and is one piece
+    if (r){ parts.push({ name: year, slot: P.yearSlot, kind: 'text', mp: r.mp, barOnly: r.barOnly, barTop: 0, barBot: r.barBot, z0: z, z1: z + P.yearH }); yearW = r.w; maxW = r.w; z += P.yearH; }
+  }
+  for (let i = n - 1; i >= 0; i--){
+    const t = n > 1 ? i / (n - 1) : 1;
+    const W = P.topW + (P.botW - P.topW) * t, H = P.letterH * (1 + P.growth * t);
+    const r = textRow(font, rows[i].text, W, H, z, P, true, i === n - 1);   // every name: top bar; bottom name: also a bottom bar
+    if (!r){ warn.push(`“${rows[i].text}” não tem letras imprimíveis nesta letra`); continue; }
+    const slot = rows[i].slot || (i % 2 === 0 ? P.slotA : P.slotB);   // provisional; assignColours() decides
+    parts.push({ name: rows[i].text, slot, forced: rows[i].slot || 0, isRow: true, kind: 'text', mp: r.mp, barOnly: r.barOnly, barTop: r.barTop, barBot: r.barBot, z0: z, z1: z + H });
+    if (i === n - 1) botRowW = r.w;
+    maxW = Math.max(maxW, r.w); z += H;
+  }
+  let top = z;
+  if (P.star && parts.length){
+    const R = P.starSize / 2, cz = z + R * 0.809 - P.starSink * R;
+    let mp = PC.intersection(starMP(R, P.starInner, cz), band(z, z + 2 * R + 10));
+    if (mp.length){ parts.push({ name: 'Estrela', slot: P.starSlot, kind: 'text', mp, barTop: 0, barBot: 0, z0: z, z1: bbox(mp).y1 }); top = bbox(mp).y1; }
+  }
+  // thickness wedge: tBot at the foot, tTop at the very top
+  const span = Math.max(1e-6, top - z0);
+  const thick = zz => P.tBot + (P.tTop - P.tBot) * Math.min(1, Math.max(0, (zz - z0) / span));
+  if (useBase && parts.length){
+    const m = P.baseMargin;
+    parts.push({ name: 'Base', slot: P.baseSlot, kind: 'base', mp: roundRect(-maxW/2 - m, -P.tBot - m, maxW/2 + m, m, Math.min(6, m + 2)) });
+  }
+  assignColours(parts, P, warn);
+  addConnectors(parts.filter(p => p.kind === 'text'), P, warn);
+  if (standing && year && botRowW > yearW + 2) warn.push('De pé, a última linha fica em consola sobre o ano — ative suportes no fatiador ou imprima deitada.');
+  return { parts, warn, thick, P };
+}
+
+// Glue connectors (one-file-per-colour pieces only). At each joint the piece that has a bar there gets the pockets
+// (cut into that bar) and the other piece gets pins that stick into them. Everything stays inside the bar:
+// pin length = bar height − fit gap − a 0.3 mm floor. Pins fill the back `pinDepth` of the thickness: lying flat they
+// print on the bed, and from the front only the letters and bars show.
+//   names → pins hang from the letter feet into the top bar of the name below
+//   star  → pins from its arms into the top bar of the top name
+//   year  → one pin per digit, rising into the bottom bar of the bottom name
+const POCKET_FLOOR = 0.3;
+const pinLength = (P, bar) => bar - P.pinGap - POCKET_FLOOR;
+function addConnectors(stack, P, warn){
+  for (const p of stack){ p.pins = []; p.pockets = []; }
+  if (!P.connectors) return;
+  if (!P.bars){ warn.push('Os encaixes ficam dentro das barras — ligue as barras para os ter.'); return; }
+  const c = P.pinGap, edge = 1, probe = 0.6;
+  for (let k = 0; k + 1 < stack.length; k++){
+    const lo = stack[k], up = stack[k + 1], zJ = lo.z1;
+    if (Math.abs(up.z0 - zJ) > 1e-6) continue;
+    let bar, pinSide, pocketSide, dir;   // dir −1: pin hangs down from `up`; +1: pin rises from `lo`
+    if (lo.barTop > 0){ bar = lo.barTop; pocketSide = lo; pinSide = up; dir = -1; }
+    else if (up.barBot > 0){ bar = up.barBot; pocketSide = up; pinSide = lo; dir = 1; }
+    else { warn.push(`Não há barra entre ${lo.name} e ${up.name}, por isso não há encaixe aí.`); continue; }
+    const L = pinLength(P, bar);
+    if (L < 0.4){ warn.push(`Barra demasiado fina para encaixes entre ${lo.name} e ${up.name} — aumente a altura da barra.`); continue; }
+    const bb = bbox(pocketSide.mp);   // the bar spans the pocket piece's full width
+    // pin must start on solid material of the pin piece (checked over `probe` mm on its side of the joint)
+    const solid = (isl, x, w) => area(PC.difference(dir < 0 ? rect(x - w/2, zJ, x + w/2, zJ + probe) : rect(x - w/2, zJ - probe, x + w/2, zJ), isl)) < 1e-3;
+    const islands = pinSide.mp.filter(poly => { const b = bbox([poly]); return dir < 0 ? Math.abs(b.y0 - zJ) < 1e-6 : Math.abs(b.y1 - zJ) < 1e-6; }).map(poly => [poly]);
+    // one pin: the widest that fits (pinW down to 1.2 mm) in [lo_, hi_], closest to target t
+    const place = (isl, t, lo_, hi_) => {
+      for (let w = P.pinW; w >= 1.2 - 1e-9; w -= 0.3){
+        const a = Math.max(lo_, bb.x0 + w/2 + c + edge), z = Math.min(hi_, bb.x1 - w/2 - c - edge);
+        let best = null;
+        for (let x = a; x <= z + 1e-9; x += 0.2) if ((best === null || Math.abs(x - t) < Math.abs(best - t)) && solid(isl, x, w)) best = x;
+        if (best !== null) return { x: best, w };
+      }
+      return null;
+    };
+    let pins = [];
+    if (islands.length === 1){   // one piece: a pin in each half, near its outer part
+      const b = bbox(islands[0]), mid = (b.x0 + b.x1) / 2;
+      pins = [place(islands[0], b.x0 + b.w * 0.15, b.x0, mid - 1), place(islands[0], b.x1 - b.w * 0.15, mid + 1, b.x1)].filter(Boolean);
+      if (!pins.length){ const one = place(islands[0], mid, b.x0, b.x1); if (one) pins = [one]; }
+    } else for (const isl of islands){ const b = bbox(isl); const one = place(isl, (b.x0 + b.x1) / 2, b.x0, b.x1); if (one) pins.push(one); }
+    if (!pins.length){ warn.push(`Não foi possível colocar um encaixe entre ${lo.name} e ${up.name}.`); continue; }
+    for (const { x, w } of pins){
+      pinSide.pins.push(dir < 0 ? rect(x - w/2, zJ - L, x + w/2, zJ) : rect(x - w/2, zJ, x + w/2, zJ + L));
+      pocketSide.pockets.push(dir < 0 ? rect(x - w/2 - c, zJ - L - c, x + w/2 + c, zJ) : rect(x - w/2 - c, zJ, x + w/2 + c, zJ + L + c));
+    }
+    if (islands.length > 1) warn.push(`${pinSide.name} imprime em ${islands.length} peças separadas (sem barra, como a referência) — cada uma tem o seu pino.`);
+  }
+}
+
+// ===================== 3D =====================
+function mpShapes(mp){
+  const pts = ring => { const a = ring.slice(); const f = a[0], l = a[a.length-1]; if (f[0] === l[0] && f[1] === l[1]) a.pop(); return a.map(([x, y]) => new THREE.Vector2(x, y)); };
+  return mp.map(poly => { const s = new THREE.Shape(pts(poly[0])); for (const h of poly.slice(1)) s.holes.push(new THREE.Path(pts(h))); return s; });
+}
+// orient 'flat': lying on its back (back face on the bed, tree pointing +Y) — like the reference.
+// orient 'standing': upright, back face at y = 0, front towards -Y.
+// piece=true: also move the footprint to the origin (for packing pieces on a plate).
+// conn=true: add glue pins and cut pockets (only for separate pieces).
+// Each solid spans thickness t ∈ [a0·T + m0, a1·T + m1] with T = local wedge thickness.
+// pin/pocket depth (fraction of the thickness from the back), kept inside the thinner bars with ≥ 12 % left as a roof
+const pinDepthEff = P => Math.max(0.1, Math.min(P.pinDepth, P.barDepth - 0.12));
+// Solids of a piece, each spanning thickness [a0·T + m0, a1·T + m1] measured from the BACK (t = 0), so the back is
+// always one flat plane. Letters run the full wedge thickness; the bars are thinner (barDepth), flush at the back and
+// recessed at the front, so the letters stand proud of the bar and read better.
+function partSolids(p, conn){
+  const P = p._P, recess = p.kind === 'text' && p.barOnly && p.barOnly.length && P.barDepth < 0.999;
+  let out = recess
+    ? [{ mp: PC.difference(p.mp, p.barOnly), a0: 0, m0: 0, a1: 1, m1: 0 }, { mp: p.barOnly, a0: 0, m0: 0, a1: P.barDepth, m1: 0 }]
+    : [{ mp: p.mp, a0: 0, m0: 0, a1: 1, m1: 0 }];
+  if (conn && p.kind === 'text' && (p.pins.length || p.pockets.length)){
+    const f = pinDepthEff(P), c = P.pinGap;
+    if (p.pockets.length){
+      const pk = PC.union(...p.pockets), cut = [];
+      for (const sol of out){
+        cut.push({ ...sol, mp: PC.difference(sol.mp, pk) });                         // solid with the pocket cut out
+        cut.push({ ...sol, mp: PC.intersection(sol.mp, pk), a0: f, m0: c });         // roof over the pocket, same front
+      }
+      out = cut;
+    }
+    for (const pin of p.pins) out.push({ mp: [pin], a0: 0, m0: 0, a1: f, m1: 0 });   // rect() is a Polygon; wrap it
+  }
+  return out.filter(s => s.mp.length && area(s.mp) > 1e-4);
+}
+function partBox(p, conn){ return bbox(partSolids(p, conn).flatMap(s => s.mp)); }
+// orientation used for the one-file-per-colour pieces
+const pieceOrient = () => P.faceDown ? 'facedown' : 'flat';
+function partGeoms(p, model, orient, piece = false, conn = false){
+  model = p._m || model;   // each tree has its own thickness wedge
+  const P = model.P; p._P = P;
+  if (p.kind === 'base'){
+    const g = new THREE.ExtrudeGeometry(mpShapes(p.mp), { depth: P.baseH, bevelEnabled: false, curveSegments: 1 });
+    if (piece){ const bb = bbox(p.mp); g.translate(-bb.x0, -bb.y0, 0); }
+    return [g];
+  }
+  const bb = piece ? partBox(p, conn) : null;
+  return partSolids(p, conn).map(sol => {
+    const g = new THREE.ExtrudeGeometry(mpShapes(sol.mp), { depth: 1, bevelEnabled: false, curveSegments: 1 });
+    const pos = g.attributes.position;
+    // shape point (x, v), extrusion w ∈ [0,1] (0 = back). t grows with w, so the winding is kept.
+    for (let i = 0; i < pos.count; i++){
+      const x = pos.getX(i), v = pos.getY(i), w = pos.getZ(i), T = model.thick(v);
+      const t = (sol.a0 * T + sol.m0) * (1 - w) + (sol.a1 * T + sol.m1) * w;
+      if (orient === 'flat') pos.setXYZ(i, x, v, t);
+      // face down: the letters' front (t = T, a plane because the wedge is linear) goes onto the bed and the flat
+      // back becomes the (slightly tilted) top. x is mirrored so the winding stays outward (Jacobian +1).
+      else if (orient === 'facedown') pos.setXYZ(i, -x, v, T - t);
+      else pos.setXYZ(i, x, -t, v);
+    }
+    pos.needsUpdate = true; g.computeVertexNormals();
+    if (piece) g.translate(orient === 'facedown' ? bb.x1 : -bb.x0, -bb.y0, 0);
+    return g;
+  });
+}
+function footprint(p){ p._P = model.P; const bb = partBox(p, true); return { w: bb.w, h: bb.h }; }
+
+// shelf-pack pieces onto one 250×250 plate
+function pack(items, bed = BED, margin = 6, gap = 6){
+  const order = items.map((it, i) => i).sort((a, b) => items[b].h - items[a].h);
+  const pos = []; let x = margin, y = margin, rowH = 0, fits = true;
+  for (const i of order){
+    const { w, h } = items[i];
+    if (x + w > bed - margin && x > margin){ x = margin; y += rowH + gap; rowH = 0; }
+    pos[i] = { x, y }; x += w + gap; rowH = Math.max(rowH, h);
+    if (pos[i].x + w > bed - margin || y + h > bed - margin) fits = false;
+  }
+  // centre the whole group on the plate
+  if (fits && items.length){
+    const x1 = Math.max(...items.map((it, i) => pos[i].x + it.w)), y1 = Math.max(...items.map((it, i) => pos[i].y + it.h));
+    const dx = (bed - (x1 - margin)) / 2 - margin, dy = (bed - (y1 - margin)) / 2 - margin;
+    for (const q of pos){ q.x += dx; q.y += dy; }
+  }
+  return { pos, fits };
+}
+// Orca/Anycubic Next plate grid: stride = bed × 1.2, columns = ceil-ish(sqrt(n))
+// Plate spacing in Anycubic Slicer Next for the Kobra S1: measured from a multi-plate project the slicer saved itself
+// (building.3mf: an object 248.8 mm wide filling plate 2 sits at x 315–563.8 → plate 2 starts at 314.4 mm).
+// Not 250 × 1.2 = 300 as in plain Orca — the slicer sizes plates from its own bed model.
+const PLATE_STRIDE = 314.4;
+function plateOrigin(i, n){
+  const v = Math.sqrt(n), rv = Math.round(v), cols = v > rv ? rv + 1 : rv, stride = PLATE_STRIDE;
+  return { x: (i % cols) * stride, y: -Math.floor(i / cols) * stride };
+}
+
+// ===================== reused from jersey maker: mesh cleanup, 3MF xml, STL, zip =====================
+/*@@INJECT@@*/
+
+// ---------- binary STL (own copy: the jersey maker no longer has STL export) ----------
+function buildSTL(m){
+  const n=m.ts.length/3, buf=new ArrayBuffer(84+n*50), dv=new DataView(buf);
+  dv.setUint32(80,n,true); let o=84;
+  for(let i=0;i<m.ts.length;i+=3){ o+=12;
+    for(let k=0;k<3;k++){ const v=m.ts[i+k]*3; dv.setFloat32(o,m.vs[v],true); dv.setFloat32(o+4,m.vs[v+1],true); dv.setFloat32(o+8,m.vs[v+2],true); o+=12; }
+    o+=2; }
+  return new Uint8Array(buf);
+}
+
+// Per-object "save filament" overrides (same idea as the jersey maker). Your S1 printer/filament profiles stay in charge.
+// The pieces are decorative and get glued, so 2 walls + 10 % grid infill is plenty. In the multi-colour print the purge
+// from each colour change also goes into the infill instead of only the prime tower.
+// 0.28 mm layers: ~30 % fewer layers; on chunky decorative letters the difference isn't visible.
+const SAVE_SETTINGS = { layer_height: '0.28', wall_loops: '2', top_shell_layers: '3', bottom_shell_layers: '3', sparse_infill_density: '8%', sparse_infill_pattern: 'grid' };
+const SAVE_MULTI = { ...SAVE_SETTINGS, flush_into_infill: '1' };
+// items: [{name, parts:[{name, mesh, extruder}], x, y, plate?, settings?}]
+function build3MF(items, title){
+  const NS='xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"';
+  const PNS='xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06"';
+  const BNS='xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"';
+  const files = {}; let rels = '', mainRes = '', build = '', cfg = '';
+  const plates = {}; let id = 1;
+  items.forEach((it, k) => {
+    const objPath = `/3D/Objects/object_${k+1}.model`;
+    let objs = '', comps = '', parts = '';
+    for (const p of it.parts){
+      const pid = id++;
+      objs += `<object id="${pid}" p:UUID="${uuid()}" type="model">${meshXML(p.mesh)}</object>`;
+      comps += `<component p:path="${objPath}" objectid="${pid}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>`;
+      // like the slicer's own files: a single-part object carries its filament on the object only; multi-part objects
+      // (one coloured part per row) carry it on every part
+      parts += `<part id="${pid}" subtype="normal_part"><metadata key="name" value="${esc(p.name)}"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>` +
+        (it.parts.length > 1 ? `<metadata key="extruder" value="${p.extruder}"/>` : '') + `</part>`;
+    }
+    const oid = id++;
+    files[objPath.slice(1)] = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS} ${BNS} ${PNS} requiredextensions="p"><metadata name="BambuStudio:3mfVersion">1</metadata><resources>${objs}</resources><build/></model>`;
+    mainRes += `<object id="${oid}" p:UUID="${uuid()}" type="model"><components>${comps}</components></object>`;
+    build += `<item objectid="${oid}" p:UUID="${uuid()}" transform="1 0 0 0 1 0 0 0 1 ${it.x.toFixed(3)} ${it.y.toFixed(3)} 0" printable="1"/>`;
+    cfg += `<object id="${oid}"><metadata key="name" value="${esc(it.name)}"/><metadata key="extruder" value="${it.parts[0].extruder}"/>${Object.entries(it.settings || {}).map(([k, v]) => `<metadata key="${k}" value="${esc(v)}"/>`).join('')}${parts}</object>`;
+    rels += `<Relationship Target="${objPath}" Id="rel-${k+1}" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>`;
+    if (it.plate) (plates[it.plate] ||= []).push({ oid, ident: 1000 + k * 10 });   // identify_id: unique, never an object/part id
+  });
+  for (const [pl, oids] of Object.entries(plates))
+    cfg += `<plate><metadata key="plater_id" value="${pl}"/><metadata key="plater_name" value=""/><metadata key="locked" value="false"/>` +
+      oids.map(o => `<model_instance><metadata key="object_id" value="${o.oid}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="${o.ident}"/></model_instance>`).join('') + `</plate>`;
+  files['3D/3dmodel.model'] = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS} ${BNS} ${PNS} requiredextensions="p"><metadata name="Application">BambuStudio-01.09.00.70</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">${esc(title)}</metadata><resources>${mainRes}</resources><build p:UUID="${uuid()}">${build}</build></model>`;
+  files['3D/_rels/3dmodel.model.rels'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`;
+  files['Metadata/model_settings.config'] = `<?xml version="1.0" encoding="UTF-8"?>\n<config>${cfg}</config>`;
+  files['_rels/.rels'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
+  files['[Content_Types].xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>`;
+  const order = ['[Content_Types].xml','_rels/.rels','3D/3dmodel.model','3D/_rels/3dmodel.model.rels','Metadata/model_settings.config',
+    ...Object.keys(files).filter(f => f.startsWith('3D/Objects/'))];
+  return zip(order.map(n => ({ name: n, data: enc.encode(files[n]) })));
+}
+
+// ===================== UI =====================
+const $ = id => document.getElementById(id);
+const FONT_DATA = /*@@FONTS@@*/;
+const b64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u.buffer; };
+const fonts = {}, fontLabels = {};
+for (const [k, v] of Object.entries(FONT_DATA)) { fonts[k] = opentype.parse(b64(v.data)); fontLabels[k] = v.label; }
+
+let P = { ...DEFAULTS };
+try { const s = JSON.parse(localStorage.getItem('ntree11') || 'null'); if (s) P = { ...P, ...s }; } catch(e) {}
+// one-time move to the faster defaults (thinner pieces, fast settings on); 'Tudo num ficheiro' was removed
+if (!P.v12){ if (P.tTop === 10 && P.tBot === 20){ P.tTop = DEFAULTS.tTop; P.tBot = DEFAULTS.tBot; } P.fastPrint = true; P.v12 = true; }
+delete P.oneFile;
+if (!fonts[P.font]) P.font = fonts[DEFAULTS.font] ? DEFAULTS.font : 'bebas';
+if (!fonts[DEFAULTS.font]) DEFAULTS.font = 'bebas';
+$('font').innerHTML = Object.keys(fonts).map(k => `<option value="${k}">${fontLabels[k]}</option>`).join('');
+document.querySelectorAll('select.slot').forEach(s => s.innerHTML = [1,2,3,4].map(n => `<option value="${n}">Slot ${n}</option>`).join(''));
+
+const KEYS = Object.keys(DEFAULTS).filter(k => k !== 'mode' && k !== 'orient');
+const NUM = k => typeof DEFAULTS[k] === 'number';
+for (const k of KEYS){
+  const el = $(k);
+  if (el.type === 'checkbox') el.checked = P[k]; else el.value = P[k];
+  el.addEventListener('input', () => {
+    P[k] = el.type === 'checkbox' ? el.checked : NUM(k) ? (parseFloat(el.value) || 0) : el.value;
+    if (/^c\d$/.test(k)) recolor(); else schedule();
+    save();
+  });
+}
+const save = () => { try { localStorage.setItem('ntree11', JSON.stringify(P)); } catch(e) {} };
+function setMode(m){ P.mode = m; $('mMulti').classList.toggle('on', m === 'multi'); $('mSplit').classList.toggle('on', m === 'split'); lastFrame = ''; save(); schedule(); }
+$('mMulti').onclick = () => setMode('multi'); $('mSplit').onclick = () => setMode('split');
+$('mMulti').classList.toggle('on', P.mode === 'multi'); $('mSplit').classList.toggle('on', P.mode === 'split');
+function setOrient(o){ P.orient = o; $('oFlat').classList.toggle('on', o === 'flat'); $('oStand').classList.toggle('on', o === 'standing'); lastFrame = ''; save(); schedule(); }
+$('oFlat').onclick = () => setOrient('flat'); $('oStand').onclick = () => setOrient('standing');
+$('oFlat').classList.toggle('on', P.orient === 'flat'); $('oStand').classList.toggle('on', P.orient === 'standing');
+
+// ---------- three.js scene ----------
+const view = $('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe2e9e5);
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 8000);
+camera.up.set(0,0,1); camera.position.set(0, -260, 160);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+controls.zoomToCursor = true;          // wheel zooms towards the mouse, not the screen centre
+controls.minDistance = 15; controls.maxDistance = 4000; controls.screenSpacePanning = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.5));
+const dl = new THREE.DirectionalLight(0xffffff, 1.7); dl.position.set(-90,-160,200); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0xffffff, 0.5); dl2.position.set(120,90,60); scene.add(dl2);
+const beds = new THREE.Group(); scene.add(beds);
+// label sprite drawn above a plate's back edge, so plates can be told apart when zoomed out
+function plateLabel(text){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 72; const x = c.getContext('2d');
+  x.font = '600 40px Inter, system-ui, sans-serif'; x.fillStyle = '#8a92a3'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 38);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.scale.set(140, 140 * 72 / 512, 1); return sp;
+}
+let plates = [];   // [{x, y, label}] — bed corners, for the plate buttons and double-click focus
+function makeBed(x, y, label = ''){
+  plates.push({ x, y, label });
+  const g = new THREE.Group(); g.position.set(x, y, 0);
+  if (label){ const sp = plateLabel(label); sp.position.set(BED/2, BED + 14, 0); g.add(sp); }
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(BED, BED), new THREE.MeshStandardMaterial({ color: 0xecf2ee, roughness: 1 }));
+  b.position.set(BED/2, BED/2, -0.05); g.add(b);
+  const grid = new THREE.GridHelper(BED, 25, 0xa7b8ab, 0xb9c7bc); grid.rotation.x = Math.PI/2; grid.position.set(BED/2, BED/2, 0); g.add(grid);
+  beds.add(g);
+}
+const mats = {}; for (const n of [1,2,3,4]) mats[n] = new THREE.MeshStandardMaterial({ roughness: .55, metalness: 0 });
+function recolor(){ for (const n of [1,2,3,4]) mats[n].color.set(P['c'+n]); }
+recolor();
+const group = new THREE.Group(); scene.add(group);
+function resize(){ const r = view.getBoundingClientRect(); renderer.setSize(r.width, r.height); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(view); resize();
+let focus = -1, anim = null;   // focused plate (−1 = all) and camera animation
+(function loop(){
+  if (anim){ const t = Math.min(1, (performance.now() - anim.t0) / anim.dur), e = 1 - Math.pow(1 - t, 3);
+    controls.target.lerpVectors(anim.fromT, anim.toT, e); camera.position.lerpVectors(anim.fromP, anim.toP, e); if (t >= 1) anim = null; }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+
+// ---------- build ----------
+let model = null, layoutState = null, lastFrame = '';
+let timer; function schedule(){ clearTimeout(timer); timer = setTimeout(rebuild, 60); }
+const mm = v => (Math.round(v * 10) / 10) + ' mm';
+
+// height of a tree's letters + star + year (the base plate is not counted)
+function treeHeight(t){ const tx = t.parts.filter(p => p.kind === 'text'); if (!tx.length) return 0;
+  return Math.max(...tx.map(p => bbox(p.mp).y1)) - Math.min(...tx.map(p => bbox(p.mp).y0)); }
+// Final height: every vertical size (rows, year, star) is proportional, so one rescale lands exactly on the target.
+// Widths scale by the same factor so the tree keeps its shape; thickness and bar height stay as set.
+function buildSized(font, P){
+  const t = buildTree(font, P), h = treeHeight(t);
+  if (!(P.height > 0) || !h) return Object.assign(t, { scale: 1 });
+  const k = P.height / h, S = { ...P };
+  for (const key of ['letterH', 'yearH', 'starSize', 'topW', 'botW', 'yearW']) S[key] = P[key] * k;
+  return Object.assign(buildTree(font, S), { scale: k });
+}
+// extra trees share every setting with tree 1; empty names / year = same as tree 1
+const MAX_TREES = 4;
+const treeP = (P, k) => k === 1 ? P : ({ ...P, names: P['names' + k].trim() ? P['names' + k] : P.names, year: P['year' + k].trim() ? P['year' + k] : P.year });
+function buildAll(font, P){
+  const trees = [];
+  for (let k = 1; k <= Math.min(MAX_TREES, Math.max(1, P.trees | 0)); k++) trees.push(buildSized(font, treeP(P, k)));
+  trees.forEach((t, k) => t.parts.forEach(p => { p._m = t; p.tree = k + 1; if (trees.length > 1) p.name = `A${k + 1} ${p.name}`; }));
+  const warn = trees.flatMap((t, k) => t.warn.map(w => trees.length > 1 ? `Árvore ${k + 1}: ${w}` : w));
+  return { trees, parts: trees.flatMap(t => t.parts), warn, P, thick: trees[0].thick };
+}
+// multi-colour print: trees side by side, wrapping onto a new row when the plate is full; the whole group centred.
+// Returns per tree its geometries and offset (dx, dy).
+function multiLayout(m, orient, gap = 10){
+  const L = m.trees.map(t => { const geoms = t.parts.map(p => partGeoms(p, t, orient));
+    const box = new THREE.Box3(); geoms.flat().forEach(g => { g.computeBoundingBox(); box.union(g.boundingBox); });
+    return { t, geoms, box, w: box.max.x - box.min.x, h: box.max.y - box.min.y }; });
+  const rows = [[]]; let rw = 0;
+  for (const l of L){ const add = (rows.at(-1).length ? gap : 0) + l.w;
+    if (rows.at(-1).length && rw + add > BED - 10){ rows.push([]); rw = 0; } rw += (rows.at(-1).length ? gap : 0) + l.w; rows.at(-1).push(l); }
+  const rowH = rows.map(r => Math.max(...r.map(l => l.h))), totalH = rowH.reduce((a, b) => a + b, 0) + gap * (rows.length - 1);
+  let y = totalH / 2;   // first row at the back (+Y)
+  rows.forEach((r, ri) => {
+    const totalW = r.reduce((a, l) => a + l.w, 0) + gap * (r.length - 1);
+    let x = -totalW / 2;
+    for (const l of r){ l.dx = x - l.box.min.x; l.dy = y - rowH[ri] / 2 - (l.box.min.y + l.box.max.y) / 2; x += l.w + gap; }
+    y -= rowH[ri] + gap;
+  });
+  return L;
+}
+// ---------- filament, price and time estimate ----------
+// Not a slicer: volume and surface of the real pieces, a shell of walls + top/bottom layers, sparse infill inside,
+// PLA at 1.24 g/cm³, plus purge per colour change. Time from printed volume at a typical Kobra S1 rate for small
+// detailed parts, + colour swaps + per-plate setup (heating / levelling, not in the slicer's own figure).
+// Calibrated 2026-11-12 on Anycubic Slicer Next, "0.20mm Standard @AC KS1", Kobra S1: plate with 2025 + DAVID + ANA
+// (V 16 848 mm³, A 14 091 mm²) sliced to 15.43 g / 43 min → effective shell 1.66 mm, 4.8 mm³/s.
+const EST = { density: 1.24e-3, shellSave: 1.55, shellStd: 1.66, infillSave: 0.08, infillStd: 0.15,
+  purgeG: 0.6, purgeSaveFactor: 0.6, mm3PerS: 4.8, mm3PerSFast: 6.3, swapS: 80, plateS: 300 };
+function geomStats(g){ const a = g.attributes.position.array; let V = 0, A = 0;
+  for (let i = 0; i < a.length; i += 9){
+    const ax = a[i], ay = a[i+1], az = a[i+2], bx = a[i+3], by = a[i+4], bz = a[i+5], cx = a[i+6], cy = a[i+7], cz = a[i+8];
+    V += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+    const ux = bx - ax, uy = by - ay, uz = bz - az, wx = cx - ax, wy = cy - ay, wz = cz - az;
+    A += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
+  }
+  return { V: Math.abs(V), A }; }
+function estimate(geoms, swaps, P){
+  const shellT = P.fastPrint ? EST.shellSave : EST.shellStd, infill = P.fastPrint ? EST.infillSave : EST.infillStd;
+  let printed = 0;
+  for (const g of geoms){ const { V, A } = geomStats(g); const shell = Math.min(V, A * shellT / 2); printed += shell + (V - shell) * infill; }
+  const purge = swaps * P.purgeG * (P.fastPrint ? EST.purgeSaveFactor : 1);
+  const grams = printed * EST.density + purge;
+  const printS = printed / (P.fastPrint ? EST.mm3PerSFast : EST.mm3PerS), swapS = swaps * P.swapSec, setupS = EST.plateS;
+  const seconds = printS + swapS + setupS, fil = grams / 1000 * P.plaPrice, time = seconds / 3600 * P.hourRate;
+  return { grams, seconds, fil, time, euros: fil + time, printS, swapS, setupS, swaps, purge, plates: 1 };
+}
+const fmtT = s => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
+const fmtE = e => e.toFixed(2).replace('.', ',') + ' €';
+const addE = (a, e) => { const o = {}; for (const k of ['grams','seconds','fil','time','euros','printS','swapS','setupS','swaps','purge','plates']) o[k] = (a[k] || 0) + (e[k] || 0); return o; };
+// "≈ 31 g · 1 h 42 min · €0.37 PLA + €0.85 time = €1.22 · €0.61 per tree"
+// Notes box (costs + explanations): collapsed it shows one summary line; the open/closed state is remembered per browser.
+{ const nb = document.getElementById('notesBox');
+  try { nb.open = localStorage.getItem('ntree_notes_open') === '1'; } catch(e) {}
+  nb.addEventListener('toggle', () => { try { localStorage.setItem('ntree_notes_open', nb.open ? '1' : '0'); } catch(e) {} }); }
+function costBox(e, extra, lines = []){
+  const n = model.trees.length;
+  $('estSum').textContent = 'Custos e notas';
+  return `<div style="color:var(--txt)">≈ <b>${e.grams.toFixed(0)} g</b> PLA · <b>${fmtT(e.seconds)}</b> · <b>${fmtE(e.euros)}</b>` + (n > 1 ? ` · <b>${fmtE(e.euros / n)} por árvore</b>` : '') + `</div>` +
+    `<div>${fmtE(e.fil)} PLA + ${fmtE(e.time)} tempo de máquina (${extra})</div>` +
+    `<div>Tempo: impressão ${fmtT(e.printS)}` + (e.swaps ? ` · ${e.swaps} trocas de cor × ${P.swapSec} s = ${fmtT(e.swapS)}` : '') +
+    ` · preparação ${fmtT(e.setupS)}${e.plates > 1 ? ` (${e.plates} placas)` : ''}` + (e.purge >= 0.5 ? ` · purga ≈ ${e.purge.toFixed(0)} g` : '') + `</div>` +
+    lines.map(l => `<div>${l}</div>`).join('');
+}
+// multi-colour with several trees: one tree per plate, each centred on its plate (same plate grid as the slicer)
+function plateLayout(m, orient){
+  return m.trees.map((t, i) => { const geoms = t.parts.map(p => partGeoms(p, t, orient));
+    const box = new THREE.Box3(); geoms.flat().forEach(g => { g.computeBoundingBox(); box.union(g.boundingBox); });
+    const o = plateOrigin(i, m.trees.length), c = box.getCenter(new THREE.Vector3());
+    return { t, geoms, box, plate: i + 1, ox: o.x, oy: o.y, dx: -c.x, dy: -c.y, size: box.getSize(new THREE.Vector3()) }; });
+}
+function splitLayout(parts){
+  const slots = [...new Set(parts.map(p => p.slot))].sort();
+  return slots.map((slot, i) => {
+    const pieces = parts.filter(p => p.slot === slot);
+    const L = pack(pieces.map(footprint));
+    return { slot, plate: i + 1, origin: plateOrigin(i, slots.length), pieces, pos: L.pos, fits: L.fits };
+  });
+}
+// colour swaps when printed in one go. Flat: a part is present up to its max thickness. Standing: over its z-range.
+function colourStats(m, orient){
+  const lh = 0.2, ranges = m.parts.map(p => {
+    if (p.kind === 'base') return orient === 'flat' ? null : [0, m.P.baseH, p.slot];
+    const b = bbox(p.mp), th = (p._m || m).thick;
+    return orient === 'flat' ? [0, Math.max(th(b.y0), th(b.y1)), p.slot] : [b.y0, b.y1, p.slot];
+  }).filter(Boolean);
+  const top = Math.max(...ranges.map(r => r[1])); let multi = 0, changes = 0, prev = null, layers = 0;
+  for (let z = lh/2; z < top; z += lh){ layers++;
+    const s = [...new Set(ranges.filter(r => z >= r[0] && z < r[1]).map(r => r[2]))];
+    if (s.length > 1) multi++;
+    if (s.length){ if (prev !== null && s.includes(prev)) s.splice(s.indexOf(prev), 1), s.unshift(prev);
+      changes += s.length - 1 + (prev !== null && s[0] !== prev ? 1 : 0); prev = s[s.length-1]; }
+  }
+  return { multi, changes, layers };
+}
+
+function rebuild(){
+  for (const k of ['topW','botW','letterH','starSize','yearW','yearH']) $('v_'+k).textContent = mm(P[k]);
+  $('v_growth').textContent = '+' + Math.round(P.growth * 100) + '%';
+  $('orderNote').textContent = 'Na árvore, de cima para baixo: ' + orderedNames(fonts[P.font], P).map(r => r.text).join(' · ');
+  $('v_barDepth').textContent = Math.round(P.barDepth * 100) + '% das letras'; $('barDepth').disabled = !P.bars;
+  $('v_tracking').textContent = (P.tracking > 0 ? '+' : '') + P.tracking.toFixed(3) + ' em';
+  $('connSet').classList.toggle('dis', P.mode !== 'split'); $('connSet2').classList.toggle('dis', P.mode !== 'split' || !P.connectors); $('barH').disabled = !P.bars;
+  { const L = pinLength(P, P.barH); $('pinNote').innerHTML = P.bars
+      ? `Os pinos ficam dentro das barras: até ${P.pinW} mm de largura, <b>${Math.max(0, L).toFixed(2)} mm</b> de comprimento (barra ${P.barH} − folga ${P.pinGap} − fundo ${POCKET_FLOOR}), ${Math.round(pinDepthEff(P) * 100)} % da espessura a partir das costas` + (pinDepthEff(P) < P.pinDepth - 1e-9 ? ' <span class="warn">(reduzido para caber nas barras mais finas)</span>' : '') + (L < 0.4 ? ' — <span class="warn">aumente a altura da barra</span>' : '') + '.'
+      : '<span class="warn">Ligue as barras para ter encaixes.</span>'; }
+  $('v_starInner').textContent = Math.round(P.starInner * 100) + '%';
+  $('v_starSink').textContent = Math.round(P.starSink * 100) + '%';
+  $('starSet').classList.toggle('dis', !P.star); $('sinkSet').classList.toggle('dis', !P.star);
+  $('baseFs').classList.toggle('dis', P.orient !== 'standing'); $('baseSet').classList.toggle('dis', !P.base); $('yearSet').classList.toggle('dis', !P.year.trim());
+
+  group.traverse(o => o.geometry && o.geometry.dispose()); group.clear();
+  beds.traverse(o => { if (o.material && o.material.map) o.material.map.dispose(); }); beds.clear(); plates = [];
+  for (let k = 2; k <= MAX_TREES; k++){ const on = P.trees >= k; $('t' + k + 'Set').style.display = on ? '' : 'none';
+    $('orderNote' + k).textContent = on ? 'De cima para baixo: ' + orderedNames(fonts[P.font], treeP(P, k)).map(r => r.text).join(' · ') : ''; }
+  try { model = buildAll(fonts[P.font], P); } catch(e) { console.error(e); $('hud').textContent = 'Erro: ' + e.message; return; }
+  const parts = model.parts;
+  if (!parts.length){ makeBed(-BED/2, -BED/2); $('hud').textContent = 'Escreva alguns nomes'; $('estNote').innerHTML = ''; $('estSum').textContent = 'Escreva alguns nomes'; return; }
+  { const h = model.trees.map(treeHeight), k = model.trees[0].scale;
+    $('heightNote').textContent = P.height > 0 ? `Escalada ×${k.toFixed(2)} → ${h[0].toFixed(1)} mm de altura` + (model.trees.length > 1 ? ' (todas as árvores)' : '') + '.'
+      : `Neste momento tem ${h[0].toFixed(1)} mm de altura.`; }
+
+  const bb = new THREE.Box3();
+  const warn = [...model.warn];
+  if (P.mode === 'multi'){
+    const PL = plateLayout(model, P.orient), n = PL.length;
+    // bed i has its corner at plate origin; the tree sits in the middle of it (preview shifted so plate 1 is centred)
+    for (const l of PL){
+      makeBed(l.ox - BED/2, l.oy - BED/2, n > 1 ? `Placa ${l.plate} · Árvore ${l.plate}` : '');
+      const g = new THREE.Group();
+      l.t.parts.forEach((p, i) => l.geoms[i].forEach(geo => g.add(new THREE.Mesh(geo, mats[p.slot]))));
+      g.position.set(l.ox + l.dx, l.oy + l.dy, 0); group.add(g);
+      if (l.size.x > BED - 4 || l.size.y > BED - 4 || l.size.z > BED) warn.push(`Árvore ${l.plate} é maior do que o volume de impressão de 250 × 250 × 250 mm.`);
+    }
+    bb.setFromObject(n > 1 ? beds : group);
+    const per = PL.map(l => { const cs = colourStats({ parts: l.t.parts, thick: l.t.thick, P }, P.orient);
+      return { l, cs, e: estimate(l.geoms.flat(), cs.changes, P) }; });
+    const tot = per.reduce((a, { e }) => addE(a, e), { grams: 0, seconds: 0, fil: 0, time: 0, euros: 0 });
+    const cs = per[0].cs;
+    $('estNote').innerHTML = costBox(tot, n > 1 ? `${n} impressões, uma árvore por placa` : `uma impressão, ${cs.changes} trocas de cor`,
+      n > 1 ? per.map(({ l, cs, e }) => `Árvore ${l.plate}: ${e.grams.toFixed(0)} g · ${fmtT(e.seconds)} · ${cs.changes} trocas · ${fmtE(e.euros)}`) : []);
+    $('modeNote').innerHTML = `${n > 1 ? n + ' árvores, uma por placa no mesmo ficheiro; em cada uma, cada linha' : 'Um objeto, cada linha'} é uma peça com a sua cor, impressa de uma vez. Trocas de cor ≈ <b>${cs.changes}</b>${n > 1 ? ' por árvore' : ''} (${cs.multi} de ${cs.layers} camadas usam mais do que uma cor).` +
+      (P.orient === 'standing' && P.star && P.starSink < 0.2 ? ' <span class="warn">Estrela pouco enterrada → os braços de baixo podem precisar de suportes.</span>' : '');
+    const s0 = PL[0].size;
+    $('hud').textContent = `${mm(s0.x)} largura × ${mm(s0.y)} profundidade × ${mm(s0.z)} altura` + (n > 1 ? ` · ${n} placas` : '') + ` · ${parts.length} peças`;
+  } else {
+    layoutState = splitLayout(parts);
+    for (const pl of layoutState){
+      makeBed(pl.origin.x, pl.origin.y, `Placa ${pl.plate} · Cor ${pl.slot}`);
+      pl.pieces.forEach((p, i) => { for (const geo of partGeoms(p, model, pieceOrient(), true, true)){ const m = new THREE.Mesh(geo, mats[p.slot]);
+        m.position.set(pl.origin.x + pl.pos[i].x, pl.origin.y + pl.pos[i].y, 0); group.add(m); } });
+      if (!pl.fits) warn.push(`A placa ${pl.plate} (slot ${pl.slot}) está demasiado cheia — use Organizar no fatiador.`);
+    }
+    bb.setFromObject(beds);
+    const ests = layoutState.map(pl => ({ pl, e: estimate(pl.pieces.flatMap(p => partGeoms(p, model, pieceOrient(), true, true)), 0, P) }));
+    const tot = ests.reduce((a, { e }) => addE(a, e), { grams: 0, seconds: 0, fil: 0, time: 0, euros: 0 });
+    $('estNote').innerHTML = costBox(tot, `${ests.length} impressões, sem trocas`,
+      ests.map(({ pl, e }) => `Cor ${pl.slot}: ${e.grams.toFixed(0)} g · ${fmtT(e.seconds)} · ${fmtE(e.euros)}`));
+    $('modeNote').innerHTML = `Exporta <b>${layoutState.length} ficheiros</b>, um por cor, cada um com as peças deitadas numa placa — imprima cada um numa só cor, sem trocas. Depois cole as linhas${P.connectors ? ' — os pinos entram nos encaixes da peça de baixo e fica tudo alinhado' : ''}.`;
+    $('hud').textContent = `${layoutState.length} placas · ${parts.length} peças`;
+  }
+  if (warn.length){ $('modeNote').innerHTML += '<br>' + warn.map(w => `<span class="warn">${w}</span>`).join('<br>');
+    $('estSum').innerHTML += ` <span class="warn">⚠ ${warn.length} ${warn.length === 1 ? 'aviso' : 'avisos'}</span>`; }
+  $('faceDownOpt').classList.toggle('hidden', P.mode !== 'split');
+  $('orientNote').innerHTML = P.mode === 'split' ? (P.faceDown
+      ? 'Face para baixo: a frente das letras assenta na cama (acabamento da placa na face visível) e as costas planas ficam em cima, ligeiramente inclinadas. As barras recuadas ficam em ponte entre as letras e os pinos de colar começam um pouco acima da cama.'
+      : 'Um ficheiro por cor deita sempre as peças, de costas na cama.') : P.orient === 'flat'
+    ? 'Costas na cama, como a referência — sem suportes, mas todas as camadas até à linha mais fina usam todas as cores.'
+    : 'De pé sobre o tronco — muito menos trocas de cor, mas a última linha fica em consola sobre o ano (suportes).';
+  $('exportLabel').textContent = P.mode === 'split' ? `Exportar ${layoutState.length} ficheiros` : 'Exportar 3MF';
+  const frame = P.mode + P.orient + model.trees.length + (P.mode === 'split' ? layoutState.length : '');
+  renderPlateNav();
+  if (frame !== lastFrame){ lastFrame = frame; focus = -1; frameView(bb, false); }
+  else if (focus >= 0) focusPlate(focus, false);   // keep the zoomed plate while settings change
+}
+// ---------- camera framing, plate focus, smooth moves ----------
+function framePose(box){
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const fov = camera.fov * Math.PI / 180, aspect = Math.max(camera.aspect, 0.3);
+  // distance so the box fits both vertically and horizontally, with a small margin
+  const r = Math.max(sz.y / 2, sz.x / 2 / aspect, sz.z / 2) * 1.25, d = Math.max(40, r / Math.tan(fov / 2));
+  let dir;
+  if (P.mode === 'multi' && P.orient === 'standing' && plates.length <= 1) dir = new THREE.Vector3(0, -1, 0.35);
+  else if (P.mode === 'multi' && plates.length <= 1) dir = new THREE.Vector3(0, -0.75, 0.8);
+  else dir = new THREE.Vector3(0, -0.45, 1);
+  return { target: c, pos: c.clone().add(dir.normalize().multiplyScalar(d)) };
+}
+function moveTo(pose, animate){
+  if (!animate){ anim = null; controls.target.copy(pose.target); camera.position.copy(pose.pos); controls.update(); return; }
+  anim = { t0: performance.now(), dur: 450, fromT: controls.target.clone(), fromP: camera.position.clone(), toT: pose.target, toP: pose.pos };
+}
+function frameView(box, animate = true){ moveTo(framePose(box), animate); }
+function plateBox(i){
+  const pl = plates[i], b = new THREE.Box3(new THREE.Vector3(pl.x, pl.y, 0), new THREE.Vector3(pl.x + BED, pl.y + BED, 1));
+  group.updateMatrixWorld(true);
+  const obj = new THREE.Box3().setFromObject(group), inPlate = new THREE.Box3();
+  group.traverse(o => { if (!o.isMesh) return; const ob = new THREE.Box3().setFromObject(o), c = ob.getCenter(new THREE.Vector3());
+    if (c.x >= pl.x && c.x <= pl.x + BED && c.y >= pl.y && c.y <= pl.y + BED) inPlate.union(ob); });
+  // frame the pieces on the plate (plus a little plate around them); empty plate → whole plate
+  if (inPlate.isEmpty()) return b;
+  inPlate.expandByScalar(12); inPlate.min.z = 0; return inPlate;
+}
+function focusPlate(i, animate = true){
+  focus = i < plates.length ? i : -1;
+  if (focus < 0){ frameView(plates.length > 1 ? new THREE.Box3().setFromObject(beds) : new THREE.Box3().setFromObject(group), animate); }
+  else frameView(plateBox(focus), animate);
+  document.querySelectorAll('#plateNav button').forEach(b => b.classList.toggle('on', +b.dataset.i === focus));
+}
+bindCameraTools(camera, controls, () => { if (model?.parts.length) focusPlate(focus, false); });
+function renderPlateNav(){
+  const nav = $('plateNav');
+  if (plates.length <= 1){ nav.innerHTML = ''; return; }
+  nav.innerHTML = `<button data-i="-1">Todas</button>` + plates.map((pl, i) => `<button data-i="${i}">${pl.label.replace(/^Placa \d+ · /, '')}</button>`).join('') +
+    `<span class="hint">duplo clique numa placa para a ampliar</span>`;
+  nav.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.i === focus); b.onclick = () => focusPlate(+b.dataset.i); });
+}
+// double-click a plate to zoom in on it; double-click outside the plates to see them all
+// detected from two quick pointer-ups in the same spot: the orbit controls capture the pointer, so the native
+// dblclick event isn't reliable
+let lastUp = null;
+renderer.domElement.addEventListener('pointerdown', ev => { renderer.domElement._down = { x: ev.clientX, y: ev.clientY }; });
+renderer.domElement.addEventListener('pointerup', ev => {
+  const d = renderer.domElement._down; if (!d || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 5) { lastUp = null; return; }   // was a drag
+  const now = performance.now();
+  if (lastUp && now - lastUp.t < 400 && Math.hypot(ev.clientX - lastUp.x, ev.clientY - lastUp.y) < 8){ lastUp = null; plateDblClick(ev); }
+  else lastUp = { t: now, x: ev.clientX, y: ev.clientY };
+});
+function plateDblClick(ev){
+  const r = renderer.domElement.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, camera);
+  const hit = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit)) return;
+  const i = plates.findIndex(pl => hit.x >= pl.x && hit.x <= pl.x + BED && hit.y >= pl.y && hit.y <= pl.y + BED);
+  focusPlate(plates.length > 1 ? (i === focus ? -1 : i) : (focus >= 0 ? -1 : 0));
+}
+
+// ---------- export ----------
+function toast(msg, ms = 6000){ const t = $('toast'); t.innerHTML = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+const safe = s => (s || 'arvore').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'arvore';
+const baseName = () => 'arvore-nomes_' + parseNames(P).map(r => safe(r.text)).join('-').slice(0, 60) + (P.year.trim() ? '_' + safe(P.year) : '') + (P.trees > 1 ? `_${P.trees}arvores` : '');
+let downloads = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(d => downloads = d).catch(() => {});
+async function saveFile(fname, data, mime){
+  if (downloads){
+    // the artifact viewer can't save .3mf/.stl directly, so wrap it in a .zip
+    const zname = fname.endsWith('.zip') ? fname : fname.replace(/\.\w+$/, '.zip');
+    try { await downloads.save({ filename: zname, data: fname.endsWith('.zip') ? data : zip([{ name: fname, data }]) });
+      toast(`Guardado <b>${zname}</b> — descomprima-o e abra o ficheiro no Anycubic Slicer Next.`, 12000); return; }
+    catch (err) { if (err && err.code === 'declined') return; }
+  }
+  const url = URL.createObjectURL(new Blob([data], { type: mime }));
+  const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('Transferido ' + fname);
+}
+const mesh = geoms => toMesh(THREE, mergeVertices, geoms);
+
+// returns [{fname, data}] — one file in multi mode, one file per colour in split mode
+function export3MF(){
+  if (!model || !model.parts.length) return [];
+  const parts = model.parts;
+  if (P.mode === 'multi'){
+    const PL = plateLayout(model, P.orient), n = PL.length;
+    const items = PL.map(l => ({ name: `Árvore ${l.plate}`, x: l.ox + BED/2 + l.dx, y: l.oy + BED/2 + l.dy, plate: n > 1 ? l.plate : undefined,
+      settings: P.fastPrint ? SAVE_MULTI : null,
+      parts: l.t.parts.map((p, i) => ({ name: p.name, mesh: mesh(l.geoms[i]), extruder: p.slot })) }));
+    return [{ fname: baseName() + '.3mf', data: build3MF(items, 'Árvore de nomes') }];
+  }
+  const L = splitLayout(parts);
+  const pieceItems = (pl, onPlate) => pl.pieces.map((p, i) => ({ name: p.name, settings: P.fastPrint ? SAVE_SETTINGS : null,
+      x: (onPlate ? pl.origin.x : 0) + pl.pos[i].x, y: (onPlate ? pl.origin.y : 0) + pl.pos[i].y, plate: onPlate ? pl.plate : undefined,
+      parts: [{ name: p.name, mesh: mesh(partGeoms(p, model, pieceOrient(), true, true)), extruder: pl.slot }] }));
+  return L.map(pl => {
+    const items = pieceItems(pl, false);
+    const label = model.trees.length > 1 ? `${pl.pieces.length}pecas` : pl.pieces.map(p => safe(p.name)).join('-').slice(0, 50);
+    return { fname: `${baseName()}_cor${pl.slot}_${label}.3mf`, data: build3MF(items, `Árvore de nomes – cor ${pl.slot}`) };
+  });
+}
+window.__ntree = { export3MF, get model(){ return model; }, get layout(){ return layoutState; }, P: () => P, mesh, partGeoms };
+
+$('exp').onclick = async () => {
+  const files = export3MF(); if (!files.length) return;
+  if (files.length === 1) return saveFile(files[0].fname, files[0].data, 'model/3mf');
+  if (downloads) return saveFile(baseName() + '_por-cor.zip', zip(files.map(f => ({ name: f.fname, data: f.data }))), 'application/zip');
+  for (const f of files){ await saveFile(f.fname, f.data, 'model/3mf'); await new Promise(r => setTimeout(r, 500)); }
+  toast(`Transferidos ${files.length} ficheiros, um por cor.<br>Se o Chrome perguntar, permita transferências múltiplas.`, 9000);
+};
+$('expStl').onclick = async () => {
+  if (!model || !model.parts.length) return;
+  const slots = [...new Set(model.parts.map(p => p.slot))].sort();
+  // assembled positions, trees side by side as in the 3MF, so the STLs line up when loaded together
+  const L = multiLayout(model, P.orient), bySlot = {};
+  for (const l of L) l.t.parts.forEach((p, i) => (bySlot[p.slot] ||= []).push(...l.geoms[i].map(g => g.clone().translate(l.dx, l.dy, 0))));
+  const files = slots.map(s => ({ name: `${baseName()}_slot${s}.stl`, data: buildSTL(mesh(bySlot[s])) }));
+  await saveFile(baseName() + '_stl.zip', zip(files), 'application/zip');
+};
+
+rebuild();
+</script>
+</body>
+</html>

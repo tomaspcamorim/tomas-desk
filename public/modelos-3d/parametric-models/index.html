@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tomas.shop3d — Oficina 3D</title>
+<meta name="description" content="A oficina de ferramentas paramétricas 3D do Tomas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { display: ['Space Grotesk', 'sans-serif'], sans: ['DM Sans', 'sans-serif'] },
+    colors: { ink: '#163047', mint: '#dff7ed', coral: '#ff806d', sun: '#ffd166', sky: '#bde7f7', paper: '#fbfaf6' },
+    boxShadow: { panel: '0 10px 30px rgba(22,48,71,.07)', soft: '0 18px 45px rgba(22,48,71,.10)' }
+  }} };
+</script>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #fbfaf6; color: #163047; font-family: 'DM Sans', sans-serif; }
+  ::selection { background: #ffd166; color: #163047; }
+  .dot-grid { background-image: radial-gradient(rgba(22,48,71,.13) 1px, transparent 1px); background-size: 18px 18px; }
+  .tool-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .tool-card:hover { transform: translateY(-4px); border-color: #9bd8c0; box-shadow: 0 16px 32px rgba(22,48,71,.11); }
+  .tool-card:focus-within { outline: 3px solid rgba(255,209,102,.9); outline-offset: 3px; }
+  .tool-thumb svg { transition: transform .25s ease; }
+  .tool-card:hover .tool-thumb svg { transform: rotate(-2deg) scale(1.04); }
+  .filter-chip { transition: all .15s ease; }
+  .filter-chip:hover { transform: translateY(-1px); }
+  .filter-chip.is-active { background: #163047; color: white; border-color: #163047; }
+  .search-wrap:focus-within { border-color: #78c69e; box-shadow: 0 0 0 4px rgba(120,198,158,.18); }
+  /* workshop shell: a compact backoffice with a playful maker surface */
+  body { background: #eef3f2; }
+  aside { background: #f7faf8 !important; box-shadow: 8px 0 26px rgba(22,48,71,.05); }
+  header { border-bottom-color: rgba(22,48,71,.12) !important; }
+  header .mx-auto { max-width: 1180px; }
+  main > .mx-auto { max-width: 1180px; }
+  main > .mx-auto > section:first-child { border-radius: 20px !important; box-shadow: 0 18px 38px rgba(22,48,71,.12); }
+  section[aria-label="Resumo da oficina"] > div { border-radius: 16px; box-shadow: 0 5px 16px rgba(22,48,71,.05); }
+  #modelos .tool-card { border-radius: 18px; box-shadow: 0 7px 20px rgba(22,48,71,.06); }
+  #modelos .tool-card:hover { box-shadow: 0 16px 30px rgba(22,48,71,.12); }
+  #modelos .tool-thumb { min-height: 220px; }
+  #ajuda > div > div:last-child > div { border-radius: 16px; }
+  footer { background: rgba(255,255,255,.35); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+  <div class="min-h-screen lg:flex">
+    <aside class="border-b border-ink/10 bg-white lg:fixed lg:inset-y-0 lg:flex lg:w-[246px] lg:flex-col lg:border-b-0 lg:border-r">
+      <div class="flex items-center justify-between px-5 py-5 lg:block lg:px-6 lg:py-7">
+        <a href="#top" class="group inline-flex items-center gap-3 text-ink no-underline" aria-label="tomas.shop3d, início">
+          <span class="grid h-10 w-10 place-items-center rounded-[13px] bg-ink text-xl font-bold text-white shadow-panel transition-transform group-hover:-rotate-6">t</span>
+          <span class="font-display text-lg font-bold tracking-[-.05em]">tomas<span class="text-coral">.</span>shop3d</span>
+        </a>
+        <span class="hidden text-xs font-medium text-ink/40 lg:mt-2 lg:block lg:pl-[52px]">oficina 3D</span>
+      </div>
+      <nav class="flex gap-1 overflow-x-auto px-4 pb-4 lg:mt-10 lg:block lg:space-y-1 lg:px-4" aria-label="Navegação da oficina">
+        <a href="#top" class="flex shrink-0 items-center gap-3 rounded-xl bg-mint px-3 py-2.5 text-sm font-bold text-[#297352]"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 10 8-6 8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20v-6h6v6" stroke="currentColor" stroke-width="1.8"/></svg>Ferramentas</a>
+        <a href="#modelos" class="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink/55 transition-colors hover:bg-ink/5 hover:text-ink"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 7.5 7.5 4 7.5-4M12 12v9" stroke="currentColor" stroke-width="1.8"/></svg>Todos os modelos</a>
+        <a href="#ajuda" class="flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink/55 transition-colors hover:bg-ink/5 hover:text-ink"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.8 9a2.3 2.3 0 1 1 3.7 1.8c-.9.7-1.5 1-1.5 2.2M12 16.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Como funciona</a>
+      </nav>
+      <div class="hidden lg:mt-auto lg:block lg:px-5 lg:pb-6"><div class="rounded-2xl bg-[#fff0c7] p-4"><div class="mb-3 grid h-8 w-8 place-items-center rounded-lg bg-white text-base">✦</div><p class="text-xs font-bold text-ink">Dica da oficina</p><p class="mt-1 text-xs leading-5 text-ink/55">Começa por uma ferramenta e altera só uma coisa de cada vez.</p></div><p class="mt-5 px-1 text-[11px] text-ink/35">tomas.shop3d · 2026</p></div>
+    </aside>
+
+    <main id="top" class="min-w-0 flex-1 lg:ml-[246px]">
+      <header class="sticky top-0 z-20 border-b border-ink/10 bg-paper/90 px-5 py-4 backdrop-blur-md sm:px-8 lg:px-12"><div class="mx-auto flex max-w-6xl items-center justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[.16em] text-ink/40">quinta-feira, 12 de novembro</p><p class="mt-1 font-display text-lg font-bold tracking-[-.03em]">Olá, Tomas <span aria-hidden="true">👋</span></p></div><div class="flex items-center gap-3"><span class="hidden rounded-full border border-ink/10 bg-white px-3 py-2 text-xs font-semibold text-ink/50 sm:inline-flex"><span class="mr-2 h-2 w-2 rounded-full bg-[#45b87d]"></span>modo local</span><div class="grid h-10 w-10 place-items-center rounded-full bg-coral font-display font-bold text-white">T</div></div></div></header>
+
+      <div class="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
+        <section class="relative overflow-hidden rounded-[28px] bg-ink px-6 py-8 text-white shadow-soft sm:px-9 sm:py-10"><div class="absolute -right-12 -top-16 h-48 w-48 rounded-full border-[22px] border-coral/90"></div><div class="absolute -bottom-16 right-32 h-32 w-32 rounded-full border-[15px] border-sky/75"></div><div class="absolute right-7 top-7 grid h-10 w-10 rotate-12 place-items-center rounded-xl bg-sun text-xl text-ink">✦</div><div class="relative max-w-xl"><p class="text-xs font-bold uppercase tracking-[.18em] text-sun">a tua bancada de criação</p><h1 class="mt-3 font-display text-4xl font-bold leading-[.98] tracking-[-.065em] sm:text-5xl">O que vamos<br>construir hoje?</h1><p class="mt-5 max-w-md text-sm leading-6 text-white/65">Escolhe uma ferramenta, personaliza o modelo e exporta o ficheiro para a tua impressora 3D.</p><a href="#modelos" class="mt-7 inline-flex items-center gap-3 rounded-full bg-white px-5 py-3 text-sm font-bold text-ink transition-transform hover:-translate-y-1">Ver ferramentas <span aria-hidden="true">↓</span></a></div></section>
+
+        <section class="mt-8 grid gap-3 sm:grid-cols-3" aria-label="Resumo da oficina"><div class="rounded-2xl border border-ink/10 bg-white p-4 shadow-panel"><p class="text-xs font-bold uppercase tracking-[.13em] text-ink/40">ferramentas</p><p id="statTools" class="mt-2 font-display text-3xl font-bold tracking-[-.05em]">2</p><p class="mt-1 text-xs text-ink/45">prontas a abrir</p></div><div class="rounded-2xl border border-ink/10 bg-white p-4 shadow-panel"><p class="text-xs font-bold uppercase tracking-[.13em] text-ink/40">formato</p><p class="mt-2 font-display text-3xl font-bold tracking-[-.05em]">3MF</p><p class="mt-1 text-xs text-ink/45">ficheiro pronto a fatiar</p></div><div class="rounded-2xl border border-ink/10 bg-white p-4 shadow-panel"><p class="text-xs font-bold uppercase tracking-[.13em] text-ink/40">próximo passo</p><p class="mt-2 font-display text-xl font-bold tracking-[-.04em]">Adicionar ideia</p><p class="mt-1 text-xs text-ink/45">a coleção é tua</p></div></section>
+
+        <section id="modelos" class="scroll-mt-24 pt-14"><div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-[#4f9572]">biblioteca de ferramentas</p><h2 class="mt-2 font-display text-3xl font-bold tracking-[-.055em] sm:text-4xl">Os teus modelos</h2></div><p class="max-w-xs text-sm leading-6 text-ink/50 sm:text-right">Abre um modelo para entrar no editor e começar a personalizar.</p></div>
+          <div class="mt-7 flex flex-col gap-3 rounded-[20px] border border-ink/10 bg-white p-3 shadow-panel sm:flex-row sm:items-center"><label class="search-wrap flex min-h-11 flex-1 items-center gap-3 rounded-[14px] border border-transparent bg-[#f6f8f6] px-4 transition-all" for="q"><svg class="h-5 w-5 shrink-0 text-ink/40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr-only">Procurar modelos</span><input id="q" type="search" autocomplete="off" placeholder="Procurar modelos…" class="w-full bg-transparent text-sm font-medium text-ink outline-none placeholder:text-ink/40"></label><div id="chips" class="flex gap-2 overflow-x-auto pb-1 sm:pb-0" aria-label="Filtrar por categoria"></div></div>
+          <div class="mt-6 flex items-center justify-between"><p id="resultLabel" class="text-sm font-semibold text-ink/50"></p><button id="clearSearch" class="hidden text-sm font-bold text-[#3b8b65] underline decoration-2 underline-offset-4 hover:text-ink">Limpar filtros</button></div><div class="mt-3 grid gap-5 md:grid-cols-2" id="grid"></div><div id="empty" class="hidden rounded-[24px] border-2 border-dashed border-ink/15 bg-white px-6 py-14 text-center"><div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-sun text-2xl">⌕</div><h3 class="mt-5 font-display text-xl font-bold">Nada por aqui ainda.</h3><p class="mx-auto mt-2 max-w-sm text-sm text-ink/55">Experimenta outra palavra ou limpa os filtros para veres todas as ferramentas.</p></div>
+        </section>
+
+        <section id="ajuda" class="scroll-mt-24 pb-6 pt-16"><div class="grid gap-6 lg:grid-cols-[.8fr_1.2fr] lg:items-start"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-[#e26d5a]">como funciona</p><h2 class="mt-2 font-display text-3xl font-bold leading-[1] tracking-[-.055em] sm:text-4xl">Uma ferramenta<br>de cada vez.</h2></div><div class="grid gap-3 sm:grid-cols-3"><div class="rounded-2xl bg-mint p-5"><span class="font-display text-2xl font-bold text-[#3b8b65]">01</span><h3 class="mt-8 font-display font-bold">Escolhe</h3><p class="mt-1.5 text-sm leading-5 text-ink/55">Abre um modelo da biblioteca.</p></div><div class="rounded-2xl bg-sky p-5"><span class="font-display text-2xl font-bold text-ink/50">02</span><h3 class="mt-8 font-display font-bold">Personaliza</h3><p class="mt-1.5 text-sm leading-5 text-ink/55">Muda nomes, tamanhos e cores.</p></div><div class="rounded-2xl bg-[#fff0c7] p-5"><span class="font-display text-2xl font-bold text-[#c79012]">03</span><h3 class="mt-8 font-display font-bold">Exporta</h3><p class="mt-1.5 text-sm leading-5 text-ink/55">Leva o 3MF para a impressora.</p></div></div></div></section>
+      </div>
+      <footer class="border-t border-ink/10 px-5 py-7 sm:px-8 lg:px-12"><div class="mx-auto flex max-w-6xl flex-col gap-2 text-xs text-ink/40 sm:flex-row sm:items-center sm:justify-between"><span class="font-display font-bold text-ink/60">tomas<span class="text-coral">.</span>shop3d</span><span>Uma oficina pequena para ideias grandes.</span></div></footer>
+    </main>
+  </div>
+
+<script>
+// Add new model makers here. Each entry becomes a tool card in the library.
+const MAKERS = [
+  { title: 'Porta-chaves Camisola', url: 'jersey-keychain/jersey-keychain-maker.html', online: 'https://claude.ai/artifact/FxReZQvYuAgyWAFiuBBsX7', description: 'Parte da camisola do Leixões e cria o equipamento da tua equipa com cores, padrões, nomes e números.', category: 'Porta-chaves', tags: ['3MF', 'Multicor', 'Equipa'], eyebrow: 'editor paramétrico', accent: 'bg-[#fff0c7]', thumb: `<svg viewBox="0 0 180 180" width="170" height="170" aria-hidden="true"><defs><clipPath id="jerseyClip"><path d="M57 19 75 13q15 13 30 0l18 6 43 30-13 27-19-10v80H46V66L27 76 14 49Z"/></clipPath></defs><g clip-path="url(#jerseyClip)"><rect width="180" height="180" fill="#fff"/><rect x="0" width="32" height="180" fill="#ff806d"/><rect x="53" width="18" height="180" fill="#ff806d"/><rect x="109" width="18" height="180" fill="#ff806d"/><rect x="148" width="32" height="180" fill="#ff806d"/><rect x="70" y="54" width="40" height="73" fill="#fff"/></g><path d="M57 19 75 13q15 13 30 0l18 6 43 30-13 27-19-10v80H46V66L27 76 14 49Z" fill="none" stroke="#163047" stroke-width="4" stroke-linejoin="round"/><text x="90" y="85" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="12" font-weight="700" fill="#163047">TOMAS</text><text x="90" y="119" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="37" font-weight="700" fill="#163047">10</text><circle cx="90" cy="21" r="4" fill="#163047"/></svg>` },
+  { title: 'Árvore de Nomes', url: 'name-tree/name-tree-maker.html', description: 'Monta uma árvore de Natal com os nomes da família, estrela no topo e o ano no tronco.', category: 'Decoração', tags: ['3MF', 'Multicor', 'Família'], eyebrow: 'editor paramétrico', accent: 'bg-[#dff7ed]', thumb: `<svg viewBox="0 0 180 180" width="170" height="170" aria-hidden="true"><polygon points="90,7 97,22 114,24 101,35 105,52 90,43 75,52 79,35 66,24 83,22" fill="#ffd166" stroke="#163047" stroke-width="3" stroke-linejoin="round"/><g font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle"><path d="M90 38 56 83h68Z" fill="#7fcaa2" stroke="#163047" stroke-width="3"/><path d="M90 67 42 124h96Z" fill="#ff806d" stroke="#163047" stroke-width="3"/><path d="M90 99 27 164h126Z" fill="#bde7f7" stroke="#163047" stroke-width="3"/><text x="90" y="79" font-size="10" fill="#163047">ANA</text><text x="90" y="113" font-size="13" fill="#163047">DAVID</text><text x="90" y="151" font-size="14" fill="#163047">MAMA</text></g></svg>` }
+];
+
+// Small isometric previews keep the library feeling like one visual system as it grows.
+MAKERS[0].thumb = `<svg viewBox="0 0 220 190" width="190" height="165" aria-hidden="true"><defs><linearGradient id="jkcFront" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9787"/><stop offset="1" stop-color="#f36d5d"/></linearGradient><linearGradient id="jkcEdge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d8564a"/><stop offset="1" stop-color="#b83f39"/></linearGradient><filter id="jkcShadow"><feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#163047" flood-opacity=".18"/></filter><clipPath id="jkcShape"><path d="M70 24 91 17q19 16 38 0l21 7 47 34-15 31-23-12v78H61V77L38 89 23 58Z"/></clipPath></defs><ellipse cx="112" cy="174" rx="64" ry="8" fill="#163047" opacity=".12"/><g filter="url(#jkcShadow)" transform="translate(0 7)"><path d="M70 24 91 17q19 16 38 0l21 7 47 34-15 31-23-12v78H61V77L38 89 23 58Z" fill="url(#jkcEdge)" stroke="#163047" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#jkcShape)" transform="translate(0 -7)"><rect width="220" height="190" fill="url(#jkcFront)"/><path d="M36 0h28v190H36ZM83 0h18v190H83ZM130 0h18v190h-18ZM177 0h30v190h-30Z" fill="#fff" opacity=".92"/><path d="M87 52h48v77H87Z" fill="#fff"/></g><path d="M70 24 91 17q19 16 38 0l21 7 47 34-15 31-23-12v78H61V77L38 89 23 58Z" fill="none" stroke="#163047" stroke-width="4" stroke-linejoin="round"/><text x="111" y="95" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="12" font-weight="700" fill="#163047">TOMAS</text><text x="111" y="132" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="40" font-weight="700" fill="#163047">10</text><circle cx="111" cy="25" r="5" fill="#163047"/></g></svg>`;
+MAKERS[1].thumb = `<svg viewBox="0 0 220 190" width="190" height="165" aria-hidden="true"><defs><linearGradient id="treeMint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bdfbe"/><stop offset="1" stop-color="#60b78d"/></linearGradient><linearGradient id="treeCoral" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9a88"/><stop offset="1" stop-color="#ed6e5b"/></linearGradient><linearGradient id="treeSky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d5f1fb"/><stop offset="1" stop-color="#8acde4"/></linearGradient><filter id="treeShadow"><feDropShadow dx="0" dy="10" stdDeviation="6" flood-color="#163047" flood-opacity=".18"/></filter></defs><ellipse cx="110" cy="177" rx="69" ry="7" fill="#163047" opacity=".12"/><g filter="url(#treeShadow)" transform="translate(0 5)"><path d="m110 8 8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2Z" fill="#ffd166" stroke="#163047" stroke-width="4" stroke-linejoin="round"/><path d="m110 46-37 48h74Z" fill="#3d8b66" stroke="#163047" stroke-width="4" stroke-linejoin="round"/><path d="m110 78-55 66h110Z" fill="#d8554b" stroke="#163047" stroke-width="4" stroke-linejoin="round"/><path d="m110 116-72 51h144Z" fill="#77bfd7" stroke="#163047" stroke-width="4" stroke-linejoin="round"/><path d="M106 47h8v112h-8Z" fill="#b4764d" opacity=".82"/><g font-family="Space Grotesk,sans-serif" font-weight="700" text-anchor="middle" fill="#163047"><text x="110" y="82" font-size="11">ANA</text><text x="110" y="121" font-size="14">DAVID</text><text x="110" y="157" font-size="15">MAMA</text></g></g></svg>`;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cat = 'Todos';
+const categories = ['Todos', ...new Set(MAKERS.map(m => m.category))];
+const chips = document.getElementById('chips'), query = document.getElementById('q'), grid = document.getElementById('grid'), empty = document.getElementById('empty'), clearSearch = document.getElementById('clearSearch');
+chips.innerHTML = categories.map(c => `<button class="filter-chip shrink-0 rounded-full border border-ink/10 bg-[#f6f8f6] px-4 py-2.5 text-xs font-bold text-ink/60 ${c === cat ? 'is-active' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+chips.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; chips.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('is-active', x === b)); render(); });
+query.addEventListener('input', render);
+clearSearch.addEventListener('click', () => { query.value = ''; cat = 'Todos'; chips.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('is-active', x.dataset.c === cat)); render(); query.focus(); });
+function render() {
+  const q = query.value.trim().toLowerCase();
+  const list = MAKERS.filter(m => (cat === 'Todos' || m.category === cat) && (!q || [m.title, m.description, m.category, ...m.tags].join(' ').toLowerCase().includes(q)));
+  grid.innerHTML = list.map(m => `<article class="tool-card overflow-hidden rounded-[24px] border border-ink/10 bg-white shadow-panel"><a href="${esc(m.url)}" class="block text-ink no-underline"><div class="tool-thumb relative grid min-h-[250px] place-items-center ${m.accent}"><span class="absolute left-5 top-5 rounded-full bg-white/75 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.14em] text-ink/60">${esc(m.eyebrow)}</span><span class="absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full bg-white text-lg text-ink shadow-sm">↗</span>${m.thumb}</div><div class="p-5"><h3 class="font-display text-xl font-bold tracking-[-.04em]">${esc(m.title)}</h3><p class="mt-1.5 max-w-[34ch] text-sm leading-6 text-ink/55">${esc(m.description)}</p><div class="mt-5 flex flex-wrap items-center gap-2">${m.tags.map(t => `<span class="rounded-full bg-[#f3f6f4] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em] text-ink/50">${esc(t)}</span>`).join('')}</div></div></a>${m.online ? `<div class="border-t border-ink/10 px-5 py-3"><a href="${esc(m.online)}" target="_blank" rel="noopener" class="text-xs font-bold text-[#3b8b65] underline decoration-2 underline-offset-4 hover:text-ink">Abrir versão online ↗</a></div>` : ''}</article>`).join('');
+  const hasResults = list.length > 0; grid.classList.toggle('hidden', !hasResults); empty.classList.toggle('hidden', hasResults); document.getElementById('resultLabel').textContent = `${list.length} ${list.length === 1 ? 'ferramenta' : 'ferramentas'}`; clearSearch.classList.toggle('hidden', !(q || cat !== 'Todos'));
+}
+document.getElementById('statTools').textContent = MAKERS.length;
+render();
+</script>
+</body>
+</html>
