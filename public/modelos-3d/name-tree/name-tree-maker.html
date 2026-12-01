@@ -668,16 +668,12 @@ function build3MF(items, title, colours){
       oids.map(o => `<model_instance><metadata key="object_id" value="${o.oid}"/><metadata key="instance_id" value="0"/><metadata key="identify_id" value="${o.ident}"/></model_instance>`).join('') + `</plate>`;
   files['3D/3dmodel.model'] = `<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" ${NS} ${BNS} ${PNS} requiredextensions="p"><metadata name="Application">BambuStudio-01.09.00.70</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">${esc(title)}</metadata><resources>${mainRes}</resources><build p:UUID="${uuid()}">${build}</build></model>`;
   files['3D/_rels/3dmodel.model.rels'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`;
-  files['Metadata/project_settings.config'] = JSON.stringify({
-    name: 'project_settings',
-    from: 'project',
-    version: '1.9.0.70',
-    filament_colour: colours.map(colour => colour.toUpperCase()),
-  });
+  // no Metadata/project_settings.config: any project settings make the slicer swap the user's printer/process
+  // profile (Kobra S1) for its defaults, which slices wrong G-code. Colours come from model_settings + basematerials.
   files['Metadata/model_settings.config'] = `<?xml version="1.0" encoding="UTF-8"?>\n<config>${cfg}</config>`;
   files['_rels/.rels'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>`;
   files['[Content_Types].xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>`;
-  const order = ['[Content_Types].xml','_rels/.rels','3D/3dmodel.model','3D/_rels/3dmodel.model.rels','Metadata/project_settings.config','Metadata/model_settings.config',
+  const order = ['[Content_Types].xml','_rels/.rels','3D/3dmodel.model','3D/_rels/3dmodel.model.rels','Metadata/model_settings.config',
     ...Object.keys(files).filter(f => f.startsWith('3D/Objects/'))];
   return zip(order.map(n => ({ name: n, data: enc.encode(files[n]) })));
 }
