@@ -15,7 +15,7 @@
 - **Início** (`/`) – pesquisa do Google ao centro, saudação com a hora em destaque, horário da semana, próximos jogos, testes e atalhos.
 - **Calendário** (`/calendario`) – o calendário do Google do Tomás, com vistas Semana / Lista / Mês. O endereço está em `lib/data.ts` (`calendarioGoogle`).
 - **Centro de treino** (`/testes`) – lista todos os testes com filtro por disciplina, recordes e resumo (quantos já fez, quantos com nota máxima).
-- **Testes** (`/testes/matematica`, `/portugues`, `/ciencias`, `/descobrimentos`, `/ingles`, `/xadrez`) – perguntas de escolha múltipla com pontuação e recorde (guardado no browser).
+- **Testes** (`/testes/matematica`, `/revisao-mmc-fracoes`, `/portugues`, `/ciencias`, `/descobrimentos`, `/ingles`, `/xadrez`, `/sistema-respiratorio`, `/sistema-digestivo`, `/digestivo-animais`) – testes com vários tipos de exercício (ver abaixo), pontuação e recorde (guardado no browser).
 
 ## Onde mudar as coisas
 Tudo está num só ficheiro: `lib/data.ts`
@@ -25,6 +25,20 @@ Tudo está num só ficheiro: `lib/data.ts`
 - **Testes** (`testes`) – copiar um bloco para criar um teste novo.
 Ou pede ao Claude: "adiciona um teste de ciências com estas perguntas".
 
+## Tipos de exercício nos testes
+Cada pergunta de um teste pode ser de um destes tipos (em `lib/data.ts`, campo `tipo`):
+- **escolha** (normal): escolha múltipla.
+- **numerica / problema**: resposta escrita (um número ou vários, com unidade).
+- **texto**: escrever uma palavra ou fração.
+- **vf**: várias frases de verdadeiro/falso.
+- **associar**: ligar itens da esquerda aos da direita.
+- **ordenar**: pôr por ordem (arrastar ou usar as setas).
+- **completar**: frase com lacunas para escolher a palavra.
+- **pintar**: pintar partes de uma barra (frações).
+- **angulo**: abrir um ângulo com a barra deslizante.
+- **tabuleiro**: clicar em casas do tabuleiro de xadrez.
+Qualquer pergunta pode ter uma **figura** (`figura`): triângulo, retângulo, ângulo, gráfico de barras, barra de frações, reta numérica, tabuleiro de xadrez, esquema do sistema respiratório ou digestivo. As figuras são desenhadas pelo site em `components/Figura.tsx`, por isso não são precisas imagens.
+
 ## Chrome como página inicial
 Chrome → Definições → "Ao iniciar" → "Abrir uma página específica" → adicionar o endereço do site. (Enquanto estiver só no computador, usa o endereço local; para funcionar sempre, publica o site.)
 
@@ -32,6 +46,9 @@ Chrome → Definições → "Ao iniciar" → "Abrir uma página específica" →
 Coloca os ficheiros em `public/clubes/` (ver `LEIA-ME.txt` lá dentro para os nomes). Enquanto faltarem, aparece um círculo com as iniciais.
 
 ## Alterações recentes
+- 2026-12-02: Testes mais parecidos com os da escola: problemas com resposta escrita, figuras (triângulos, gráficos, reta numérica, esquemas do corpo, tabuleiro) e exercícios interativos (ligar, ordenar, completar, pintar frações, ajustar ângulos, clicar no tabuleiro).
+- 2026-12-02: Novo teste de Matemática "m.m.c., m.d.c. e frações", baseado no teste do 6.º ano.
+- 2026-12-02: Três testes novos de Ciências Naturais (sistema respiratório, sistema digestivo humano, digestão nos animais), feitos a partir das fichas do professor.
 - 2026-11-30: Modo claro/escuro, cor principal azul, hora maior, pesquisa centrada e atalhos para o Google Workspace. Publicação passa a ser pelo Vercel (removido o GitHub Pages).
 - Corrigida a exportação 3MF dos editores 3D para incluir a paleta e as atribuições de filamentos.
 - 2026-11-27: Navegação no topo e painel em três colunas nos ecrãs largos.

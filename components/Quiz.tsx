@@ -5,10 +5,11 @@ import { Card } from "@astryxdesign/core/Card";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Teste } from "@/lib/data";
+import Questao from "./Questoes";
 
 export default function Quiz({ teste }: { teste: Teste }) {
   const [i, setI] = useState(0);
-  const [escolha, setEscolha] = useState<number | null>(null);
+  const [resultado, setResultado] = useState<boolean | null>(null);
   const [pontos, setPontos] = useState(0);
   const [fim, setFim] = useState(false);
   const [recorde, setRecorde] = useState<number | null>(null);
@@ -24,10 +25,10 @@ export default function Quiz({ teste }: { teste: Teste }) {
   const p = teste.perguntas[i];
   const total = teste.perguntas.length;
 
-  function responder(n: number) {
-    if (escolha !== null) return;
-    setEscolha(n);
-    if (n === p.certa) setPontos((x) => x + 1);
+  function verificar(ok: boolean) {
+    if (resultado !== null) return;
+    setResultado(ok);
+    if (ok) setPontos((x) => x + 1);
   }
 
   function seguinte() {
@@ -42,12 +43,12 @@ export default function Quiz({ teste }: { teste: Teste }) {
       setFim(true);
     } else {
       setI(i + 1);
-      setEscolha(null);
+      setResultado(null);
     }
   }
 
   function reiniciar() {
-    setI(0); setEscolha(null); setPontos(0); setFim(false);
+    setI(0); setResultado(null); setPontos(0); setFim(false);
   }
 
   if (fim) {
@@ -82,35 +83,13 @@ export default function Quiz({ teste }: { teste: Teste }) {
         <div className="h-full bg-accent transition-all" style={{ width: `${(i / total) * 100}%` }} />
       </div>
 
-      <h2 className="display text-3xl md:text-4xl mt-6 normal-case">
-        {p.pergunta}
-      </h2>
+      <Questao key={i} p={p} resultado={resultado} verificar={verificar} />
 
-      <div className="mt-6 grid gap-3">
-        {p.opcoes.map((o, n) => {
-          const certa = escolha !== null && n === p.certa;
-          const errada = escolha === n && n !== p.certa;
-          return (
-            <button
-              key={n}
-              onClick={() => responder(n)}
-              disabled={escolha !== null}
-              className={`text-left rounded-2xl border px-5 py-4 text-lg transition cursor-pointer ${
-                certa
-                  ? "border-accent bg-accent/20"
-                  : errada
-                  ? "border-red-400 bg-red-400/20"
-                  : "border-line bg-surface-2 hover:border-accent"
-              }`}
-            >
-              {o} {certa && "✅"} {errada && "❌"}
-            </button>
-          );
-        })}
-      </div>
-
-      {escolha !== null && (
+      {resultado !== null && (
         <div className="mt-6">
+          <p className={`mb-2 font-semibold ${resultado ? "text-accent" : "text-red-400"}`}>
+            {resultado ? "✅ Certo!" : "❌ Não é bem isso."}
+          </p>
           {p.explicacao && <p className="text-muted mb-4">💡 {p.explicacao}</p>}
           <Button
             label={i + 1 >= total ? "Ver resultado" : "Seguinte"}
