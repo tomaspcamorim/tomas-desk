@@ -46,6 +46,7 @@ Chrome → Definições → "Ao iniciar" → "Abrir uma página específica" →
 Coloca os ficheiros em `public/clubes/` (ver `LEIA-ME.txt` lá dentro para os nomes). Enquanto faltarem, aparece um círculo com as iniciais.
 
 ## Alterações recentes
+- 2026-12-02: Três testes **obrigatórios** de Ciências feitos a partir dos apontamentos do Tomás (`apont-digestao-animais`, `apont-respiracao-tipos`, `apont-sistema-respiratorio`), com vários tipos de pergunta e 5 imagens em `public/testes/` (geradas com o Codex). Aparecem primeiro, com a etiqueta "Obrigatório". O Centro de treino passou a ter a secção "Tentativas e pontuações" (data, pontos e % de cada tentativa; fica guardado no browser). Para marcar outro teste como obrigatório, acrescenta `obrigatorio: true` em `lib/data.ts`.
 - 2026-12-02: As apps do Google Workspace passaram para uma fila de botões por baixo da barra de pesquisa (deixaram de estar no cartão "Atalhos").
 - 2026-12-02: Testes mais parecidos com os da escola: problemas com resposta escrita, figuras (triângulos, gráficos, reta numérica, esquemas do corpo, tabuleiro) e exercícios interativos (ligar, ordenar, completar, pintar frações, ajustar ângulos, clicar no tabuleiro).
 - 2026-12-02: Novo teste de Matemática "m.m.c., m.d.c. e frações", baseado no teste do 6.º ano.

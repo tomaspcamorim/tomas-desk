@@ -154,6 +154,23 @@ export default function Figura({ figura }: { figura: FiguraTipo }) {
         </svg>
       );
     }
+    case "imagem":
+      return (
+        <div className="relative mx-auto w-full max-w-[560px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={figura.src} alt={figura.alt} className="block w-full rounded-2xl border border-line bg-white" loading="lazy" />
+          {figura.marcas?.map((m) => (
+            <span
+              key={m.n}
+              aria-hidden
+              className="absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[#1b3a82] text-sm font-bold text-white shadow-md"
+              style={{ left: `${m.x}%`, top: `${m.y}%` }}
+            >
+              {m.n}
+            </span>
+          ))}
+        </div>
+      );
     case "angulo":
       return <Angulo graus={figura.graus} />;
     case "barras": {
