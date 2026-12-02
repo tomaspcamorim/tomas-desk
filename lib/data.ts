@@ -86,13 +86,10 @@ export const atalhos = [
 // Apps do Google Workspace
 export const googleApps = [
   { nome: "Gmail", url: "https://mail.google.com", icone: "email", cor: "#ea4335" },
-  { nome: "Drive", url: "https://drive.google.com", icone: "drive", cor: "#fbbc04" },
   { nome: "Docs", url: "https://docs.google.com/document/u/0/", icone: "docs", cor: "#4285f4" },
   { nome: "Sheets", url: "https://docs.google.com/spreadsheets/u/0/", icone: "sheets", cor: "#34a853" },
   { nome: "Slides", url: "https://docs.google.com/presentation/u/0/", icone: "slides", cor: "#f9ab00" },
-  { nome: "Calendar", url: "https://calendar.google.com", icone: "agenda", cor: "#4285f4" },
   { nome: "Meet", url: "https://meet.google.com", icone: "video", cor: "#00ac47" },
-  { nome: "Classroom", url: "https://classroom.google.com", icone: "sala", cor: "#0f9d58" },
 ];
 
 // ============================================================

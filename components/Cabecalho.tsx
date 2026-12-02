@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { CalendarDays, Clock3, Search } from "lucide-react";
-import { diasSemana } from "@/lib/data";
+import { diasSemana, googleApps } from "@/lib/data";
+import Icone from "./Icone";
 
 const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
@@ -56,6 +57,14 @@ export default function Cabecalho() {
         />
         <button type="submit" aria-label="Pesquisar"><Search size={22} aria-hidden /></button>
       </form>
+      <nav className="workspace-row" aria-label="Google Workspace">
+        {googleApps.map((a) => (
+          <a key={a.nome} href={a.url} target="_blank" rel="noopener noreferrer" className="workspace-link" style={{ ["--c" as string]: a.cor }}>
+            <span className="subject-icon"><Icone nome={a.icone} size={17} /></span>
+            <span>{a.nome}</span>
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }

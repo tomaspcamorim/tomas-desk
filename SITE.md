@@ -21,7 +21,7 @@
 Tudo está num só ficheiro: `lib/data.ts`
 - **Horário semanal** (`horarioSemanal`) – treinos do LSC já estão certos (Seg e Qui 19:00–20:15 no Oscar Marques; Ter e Qua 19:00–20:00 em Perafita). O horário da escola (EBS Carolina Michaëlis) está completo, com sala e hora de cada aula.
 - **Jogos** – vêm sozinhos do calendário do Google da equipa (Leixões Sub13 B). Basta adicionar ou alterar o jogo no calendário; a página atualiza em até 15 minutos. Ficheiro: `lib/calendario.ts`.
-- **Atalhos** (`atalhos`) e **apps do Google Workspace** (`googleApps`: Gmail, Drive, Docs, Sheets, Slides, Calendar, Meet, Classroom)
+- **Atalhos** (`atalhos`) e **apps do Google Workspace** (`googleApps`: Gmail, Docs, Sheets, Slides, Meet)
 - **Testes** (`testes`) – copiar um bloco para criar um teste novo.
 Ou pede ao Claude: "adiciona um teste de ciências com estas perguntas".
 
@@ -46,6 +46,7 @@ Chrome → Definições → "Ao iniciar" → "Abrir uma página específica" →
 Coloca os ficheiros em `public/clubes/` (ver `LEIA-ME.txt` lá dentro para os nomes). Enquanto faltarem, aparece um círculo com as iniciais.
 
 ## Alterações recentes
+- 2026-12-02: As apps do Google Workspace passaram para uma fila de botões por baixo da barra de pesquisa (deixaram de estar no cartão "Atalhos").
 - 2026-12-02: Testes mais parecidos com os da escola: problemas com resposta escrita, figuras (triângulos, gráficos, reta numérica, esquemas do corpo, tabuleiro) e exercícios interativos (ligar, ordenar, completar, pintar frações, ajustar ângulos, clicar no tabuleiro).
 - 2026-12-02: Novo teste de Matemática "m.m.c., m.d.c. e frações", baseado no teste do 6.º ano.
 - 2026-12-02: Três testes novos de Ciências Naturais (sistema respiratório, sistema digestivo humano, digestão nos animais), feitos a partir das fichas do professor.

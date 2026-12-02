@@ -196,6 +196,28 @@ body {
 .hero-name span { color: var(--accent); }
 .hero-time { color: var(--foreground); font: 700 1.05rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 
+.workspace-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  width: min(100%, 860px);
+  margin: -14px auto 30px;
+}
+.workspace-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  background: var(--surface);
+  font-size: .85rem;
+  font-weight: 600;
+}
+.workspace-link:hover { border-color: var(--subject-ink); background: var(--surface-2); }
+.workspace-link .subject-icon { width: 30px; height: 30px; border-radius: 9999px; }
+
 .google-search {
   display: flex;
   align-items: center;
@@ -356,7 +378,7 @@ body {
 .match-countdown strong { color: #b5ccff; font: 700 1.5rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 
 .study-grid { display: grid; gap: 8px; }
-.study-link, .shortcut-link, .group.cartao {
+.study-link, .shortcut-link, .workspace-link, .group.cartao {
   --subject-ink: color-mix(in srgb, var(--c, #5270d4) 45%, #192c40);
 }
 
@@ -384,7 +406,7 @@ body {
   color: var(--subject-ink);
 }
 
-[data-theme="dark"] :is(.study-link, .shortcut-link, .group.cartao) {
+[data-theme="dark"] :is(.study-link, .shortcut-link, .workspace-link, .group.cartao) {
   --subject-ink: color-mix(in srgb, var(--c, #5270d4) 65%, white);
 }
 
@@ -395,7 +417,6 @@ body {
 .shortcut-arrow { flex: none; color: var(--muted); }
 .shortcut-arrow { margin-left: auto; }
 .shortcut-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.shortcut-group { margin: 18px 0 10px; }
 .shortcut-link { min-height: 52px; font-weight: 550; }
 #atalhos { scroll-margin-top: 84px; }
 
