@@ -107,6 +107,7 @@ export type Figura =
   | { tipo: "reta"; min: number; max: number; passo?: number; pontos: { letra: string; valor: number }[] }
   | { tipo: "tabuleiro"; fen: string; marcar?: string[] }
   | { tipo: "respiratorio" }
+  | { tipo: "imagem"; src: string; alt: string; marcas?: { n: number; x: number; y: number }[] }
   | { tipo: "digestivo" };
 
 type Base = { pergunta: string; figura?: Figura; explicacao?: string };
@@ -140,12 +141,92 @@ export type Teste = {
   disciplina: string;
   icone: "calc" | "livro" | "xadrez" | "ciencia" | "mapa" | "ingles";
   cor: string;
+  /** Testes que o Tomás tem mesmo de fazer (aparecem primeiro, com a etiqueta "Obrigatório") */
+  obrigatorio?: boolean;
+  /** Prepara para um teste a sério na escola (aparece a etiqueta "Preparação para o teste") */
+  preparacao?: boolean;
   perguntas: Pergunta[];
 };
 
 export const anoEscolar = "6.º ano";
 
 export const testes: Teste[] = [
+  {
+    id: "apont-digestao-animais",
+    titulo: "Digestão nos animais",
+    disciplina: "Ciências Naturais",
+    icone: "ciencia",
+    cor: "#8ccf6e",
+    obrigatorio: true,
+    preparacao: true,
+    perguntas: [
+      {"tipo": "associar", "pergunta": "Observa a figura da galinha e liga cada número ao nome do órgão.", "pares": [["1", "Boca"], ["2", "Esófago"], ["3", "Papo"], ["4", "Proventrículo"], ["5", "Moela"], ["6", "Intestino"], ["7", "Cloaca"]], "explicacao": "O estômago da ave tem duas partes: o proventrículo (4) e a moela (5).", "figura": {"tipo": "imagem", "src": "/testes/ave-digestivo.jpg", "alt": "Desenho do sistema digestivo de uma galinha, sem legendas", "marcas": [{"n": 1, "x": 14, "y": 16}, {"n": 2, "x": 25, "y": 32}, {"n": 3, "x": 29, "y": 49}, {"n": 4, "x": 37, "y": 54}, {"n": 5, "x": 48.5, "y": 58}, {"n": 6, "x": 60.5, "y": 62.5}, {"n": 7, "x": 75, "y": 65}]}},
+      {"tipo": "associar", "pergunta": "Liga cada parte do sistema digestivo da ave (galinha ou pombo) à sua função.", "pares": [["Papo", "Guarda e amolece os grãos"], ["Proventrículo", "Produz suco gástrico"], ["Moela", "Tritura os alimentos"], ["Intestino", "Absorção de nutrientes"], ["Cloaca", "Expulsão das fezes"]], "explicacao": "O papo é uma dilatação do esófago. O estômago da ave é composto: proventrículo + moela."},
+      {"tipo": "ordenar", "pergunta": "Põe por ordem o caminho dos alimentos numa ave granívora.", "itens": ["Boca", "Esófago", "Papo", "Proventrículo", "Moela", "Intestino", "Cloaca"], "explicacao": "Boca, esófago, papo, estômago (proventrículo e moela), intestino e cloaca."},
+      {"tipo": "vf", "pergunta": "Verdadeiro ou falso? (aves granívoras)", "afirmacoes": [{"texto": "As aves granívoras, como a galinha e o pombo, não têm dentes.", "verdadeira": true}, {"texto": "O papo é uma dilatação do esófago.", "verdadeira": true}, {"texto": "A moela tem paredes finas e produz suco gástrico.", "verdadeira": false}, {"texto": "O proventrículo tem a mesma função que o estômago humano.", "verdadeira": true}, {"texto": "Na moela há areias e pedras que ajudam a triturar os alimentos.", "verdadeira": true}], "explicacao": "Quem tem a parede fina e produz suco gástrico é o proventrículo. A moela tem paredes muito fortes."},
+      {"tipo": "completar", "pergunta": "Completa sobre o estômago da ave.", "texto": "O estômago da ave é ___ e está dividido em duas partes: o ___, que produz suco gástrico, e a ___, que tritura os alimentos.", "lacunas": [{"opcoes": ["simples", "composto"], "certa": 1}, {"opcoes": ["intestino", "proventrículo", "papo"], "certa": 1}, {"opcoes": ["cloaca", "moela", "boca"], "certa": 1}]},
+      {"pergunta": "Qual destes animais é um herbívoro ruminante?", "opcoes": ["Galinha", "Cão", "Vaca", "Pombo"], "certa": 2, "explicacao": "Exemplos de ruminantes: vaca, ovelha e veado."},
+      {"pergunta": "Que capacidade têm os ruminantes?", "opcoes": ["Digerir os alimentos só na boca", "Fazer regressar os alimentos à boca para serem mastigados e salivados", "Triturar os alimentos com pedras", "Não precisar de beber água"], "certa": 1, "explicacao": "Os ruminantes têm dentição incompleta e engolem primeiro os alimentos sem os mastigar."},
+      {"tipo": "ordenar", "pergunta": "Observa a figura (os números são os da ordem do caminho). Põe por ordem o caminho dos alimentos num ruminante.", "itens": ["Boca (engolem sem mastigar)", "Esófago", "Pança", "Barrete", "Boca (ruminação)", "Folhoso", "Coalheira", "Intestino", "Ânus"], "explicacao": "Passam duas vezes pela boca: a segunda é a ruminação (mastigação e insalivação).", "figura": {"tipo": "imagem", "src": "/testes/ruminante-digestivo.jpg", "alt": "Desenho do sistema digestivo de uma vaca, sem legendas", "marcas": [{"n": 1, "x": 6, "y": 22}, {"n": 5, "x": 12, "y": 30}, {"n": 2, "x": 22, "y": 37}, {"n": 3, "x": 38, "y": 47}, {"n": 4, "x": 57, "y": 29}, {"n": 6, "x": 59, "y": 43}, {"n": 7, "x": 53, "y": 55}, {"n": 8, "x": 75, "y": 39}, {"n": 9, "x": 95, "y": 35}]}},
+      {"tipo": "associar", "pergunta": "Observa a figura da vaca e liga cada número ao nome do órgão.", "pares": [["1", "Boca"], ["2", "Esófago"], ["3", "Pança"], ["4", "Barrete"], ["5", "Boca (ruminação)"], ["6", "Folhoso"], ["7", "Coalheira"], ["8", "Intestino"], ["9", "Ânus"]], "explicacao": "O 5 é a boca outra vez: é a ruminação, quando o alimento volta à boca para ser mastigado e insalivado.", "figura": {"tipo": "imagem", "src": "/testes/ruminante-digestivo.jpg", "alt": "Desenho do sistema digestivo de uma vaca, sem legendas", "marcas": [{"n": 1, "x": 6, "y": 22}, {"n": 5, "x": 12, "y": 30}, {"n": 2, "x": 22, "y": 37}, {"n": 3, "x": 38, "y": 47}, {"n": 4, "x": 57, "y": 29}, {"n": 6, "x": 59, "y": 43}, {"n": 7, "x": 53, "y": 55}, {"n": 8, "x": 75, "y": 39}, {"n": 9, "x": 95, "y": 35}]}},
+      {"tipo": "associar", "pergunta": "Liga cada compartimento do estômago do ruminante ao que acontece nele.", "pares": [["Pança", "Armazena os alimentos; bactérias digerem as fibras"], ["Barrete", "Amassa os alimentos em bolas pequenas"], ["Folhoso", "Absorção de água"], ["Coalheira", "Ação do suco gástrico sobre os alimentos"]]},
+      {"tipo": "texto", "pergunta": "Como se chama o processo em que o ruminante mastiga e insaliva de novo o alimento que regressou à boca?", "aceitar": ["ruminação", "ruminacao", "a ruminação"], "dica": "Começa por r…", "explicacao": "É a ruminação."},
+      {"pergunta": "Qual compartimento do estômago do ruminante tem a mesma função que o estômago humano?", "opcoes": ["Pança", "Barrete", "Folhoso", "Coalheira"], "certa": 3},
+      {"tipo": "vf", "pergunta": "Verdadeiro ou falso? (regime alimentar)", "afirmacoes": [{"texto": "Omnívoros e carnívoros têm dentição completa.", "verdadeira": true}, {"texto": "Omnívoros e carnívoros têm estômago simples, com 1 compartimento.", "verdadeira": true}, {"texto": "Os herbívoros ruminantes têm o intestino curto.", "verdadeira": false}, {"texto": "Os ruminantes têm dentição incompleta.", "verdadeira": true}], "explicacao": "O intestino dos herbívoros ruminantes é comprido."},
+      {"pergunta": "Porque é que os herbívoros ruminantes têm o intestino comprido, com absorção lenta?", "opcoes": ["Porque comem muito pouco", "Porque os vegetais que comem são pobres em certos nutrientes e têm de comer muito", "Porque não têm estômago", "Porque bebem muita água"], "certa": 1, "explicacao": "Têm de ingerir uma grande quantidade de alimento e a absorção tem de ser lenta."},
+      {"tipo": "completar", "pergunta": "Completa a ideia principal.", "texto": "O sistema digestivo dos animais é adaptado ao ___. Os herbívoros ruminantes têm intestino ___ e absorção ___.", "lacunas": [{"opcoes": ["tamanho do corpo", "clima", "regime alimentar"], "certa": 2}, {"opcoes": ["curto", "comprido"], "certa": 1}, {"opcoes": ["rápida", "lenta"], "certa": 1}]},
+    ],
+  },
+  {
+    id: "apont-respiracao-tipos",
+    titulo: "Respiração: tipos e respiração celular",
+    disciplina: "Ciências Naturais",
+    icone: "ciencia",
+    cor: "#6fc3d9",
+    obrigatorio: true,
+    preparacao: true,
+    perguntas: [
+      {"tipo": "completar", "pergunta": "Completa a definição.", "texto": "A respiração é o conjunto de processos que facilitam as ___ entre o ser vivo e o meio externo.", "lacunas": [{"opcoes": ["trocas de alimentos", "trocas gasosas", "trocas de calor"], "certa": 1}]},
+      {"pergunta": "O que é a respiração externa?", "opcoes": ["A produção de energia dentro das células", "As trocas gasosas entre a superfície respiratória do ser vivo e o meio externo (ar ou água)", "A saída dos alimentos pelo ânus", "O movimento do sangue pelo corpo"], "certa": 1},
+      {"tipo": "ordenar", "pergunta": "Põe os gases do ar por ordem, do que existe em MAIOR quantidade para o que existe em MENOR quantidade.", "itens": ["Nitrogénio", "Oxigénio", "Dióxido de carbono"], "explicacao": "No ar há muito nitrogénio, algum oxigénio e pouquíssimo dióxido de carbono."},
+      {"tipo": "associar", "pergunta": "Liga cada tipo de respiração ao seu exemplo.", "pares": [["Pulmonar", "Mamíferos, répteis e aves"], ["Traqueal", "Aranhas, centopeias e insetos"], ["Cutânea", "Anfíbios (rã) e minhoca"], ["Branquial", "Peixes"]]},
+      {"tipo": "vf", "pergunta": "Verdadeiro ou falso? (tipos de respiração)", "afirmacoes": [{"texto": "Os insetos respiram através de traqueias.", "verdadeira": true}, {"texto": "O ar entra pelos espiráculos e desloca-se pelas traqueias até às células.", "verdadeira": true}, {"texto": "A respiração cutânea faz-se através da pele húmida.", "verdadeira": true}, {"texto": "Os mamíferos respiram através de brânquias.", "verdadeira": false}], "explicacao": "Os mamíferos respiram por pulmões."},
+      {"tipo": "associar", "pergunta": "Liga cada tipo de brânquia à sua localização.", "pares": [["Brânquia interna", "No interior do corpo do animal"], ["Brânquia externa", "No exterior do corpo do animal"]]},
+      {"pergunta": "Nos animais que vivem na água, as trocas gasosas fazem-se através de…", "opcoes": ["Pulmões", "Traqueias", "Brânquias", "Espiráculos"], "certa": 2},
+      {"pergunta": "Onde ocorre a respiração celular?", "opcoes": ["Só nos pulmões", "Nas células", "Só no sangue", "No estômago"], "certa": 1},
+      {"tipo": "texto", "pergunta": "Que gás é usado nas células, juntamente com os nutrientes, na respiração celular?", "aceitar": ["oxigénio", "oxigenio", "o oxigénio"], "dica": "Começa por o…", "explicacao": "As células usam oxigénio e nutrientes."},
+      {"tipo": "ordenar", "pergunta": "Põe por ordem os passos da respiração celular. (Na figura: seta vermelha = oxigénio, laranja = nutrientes, azuis = produtos que saem da célula.)", "itens": ["Entrada de oxigénio no organismo (respiração externa)", "O oxigénio circula no sangue e chega às células", "Nas células, o oxigénio e os nutrientes produzem energia", "Libertação dos produtos para o meio interno"], "explicacao": "Resultado: dióxido de carbono, água e energia.", "figura": {"tipo": "imagem", "src": "/testes/respiracao-celular.jpg", "alt": "Desenho de uma célula junto a um capilar sanguíneo, com setas de entrada e saída"}},
+      {"tipo": "completar", "pergunta": "Completa o resultado da respiração celular.", "texto": "Nas células, o ___ e os ___ dão como resultado dióxido de carbono, ___ e energia.", "lacunas": [{"opcoes": ["azoto", "hidrogénio", "oxigénio"], "certa": 2}, {"opcoes": ["dentes", "minerais", "nutrientes"], "certa": 2}, {"opcoes": ["sal", "vitaminas", "água"], "certa": 2}]},
+      {"pergunta": "Para que usam os seres vivos a energia obtida na respiração celular?", "opcoes": ["Para produzir oxigénio", "Para a alimentação, respiração, crescimento, reprodução e deslocação", "Para eliminar a água", "Só para se deslocarem"], "certa": 1},
+      {"tipo": "vf", "pergunta": "Verdadeiro ou falso? (respiração celular)", "afirmacoes": [{"texto": "O dióxido de carbono é um produto da respiração celular.", "verdadeira": true}, {"texto": "A respiração celular acontece só nos pulmões.", "verdadeira": false}, {"texto": "O oxigénio chega às células através do sangue.", "verdadeira": true}]},
+    ],
+  },
+  {
+    id: "apont-sistema-respiratorio",
+    titulo: "Sistema respiratório humano",
+    disciplina: "Ciências Naturais",
+    icone: "ciencia",
+    cor: "#5fb4e8",
+    obrigatorio: true,
+    preparacao: true,
+    perguntas: [
+      {"tipo": "ordenar", "pergunta": "Põe por ordem o caminho do ar desde o exterior até aos pulmões.", "itens": ["Fossas nasais", "Faringe", "Laringe", "Traqueia", "Brônquios", "Bronquíolos", "Alvéolos pulmonares"], "explicacao": "As vias respiratórias são: fossas nasais, faringe, laringe, traqueia, brônquios e bronquíolos.", "figura": {"tipo": "respiratorio"}},
+      {"tipo": "associar", "pergunta": "Liga cada parte do sistema respiratório à sua função.", "pares": [["Fossas nasais", "Filtram, humedecem e aquecem o ar"], ["Pulmões", "Trocas gasosas entre o ar dos alvéolos e o sangue"], ["Diafragma", "Músculo que permite os movimentos respiratórios"], ["Alvéolos pulmonares", "Parede fina rodeada de capilares sanguíneos"]]},
+      {"pergunta": "Porque é que as fossas nasais filtram, humedecem e aquecem o ar?", "opcoes": ["Porque o ar pode conter microrganismos", "Porque o ar é sempre quente", "Para produzir oxigénio", "Para guardar o ar"], "certa": 0},
+      {"tipo": "vf", "pergunta": "Verdadeiro ou falso? (alvéolos pulmonares)", "afirmacoes": [{"texto": "Os alvéolos têm a parede fina, com apenas uma camada de células.", "verdadeira": true}, {"texto": "Os alvéolos estão rodeados de capilares sanguíneos.", "verdadeira": true}, {"texto": "A parede dos alvéolos dificulta as trocas gasosas.", "verdadeira": false}], "explicacao": "A parede fina e os capilares facilitam as trocas gasosas."},
+      {"tipo": "completar", "pergunta": "Completa sobre a inspiração (figura da esquerda; a da direita é a expiração).", "texto": "Na inspiração, o diafragma ___, as costelas ___ e o volume dos pulmões ___.", "lacunas": [{"opcoes": ["sobe", "desce"], "certa": 1}, {"opcoes": ["descem e aproximam-se", "sobem e afastam-se"], "certa": 1}, {"opcoes": ["diminui", "aumenta"], "certa": 1}], "explicacao": "É a entrada de ar nos pulmões.", "figura": {"tipo": "imagem", "src": "/testes/ventilacao.jpg", "alt": "Desenho do tronco humano a mostrar a inspiração à esquerda e a expiração à direita"}},
+      {"tipo": "associar", "pergunta": "Liga cada movimento ao que acontece.", "pares": [["Inspiração", "O diafragma desce e os pulmões aumentam de volume"], ["Expiração", "O diafragma sobe e os pulmões diminuem de volume"], ["Ventilação pulmonar", "Movimentos sucessivos de inspiração e expiração"]]},
+      {"tipo": "problema", "pergunta": "Percentagens dos gases no ar (escreve só o número).", "partes": [{"texto": "Oxigénio no ar inspirado", "resposta": 21, "unidade": "%"}, {"texto": "Oxigénio no ar expirado", "resposta": 16, "unidade": "%"}, {"texto": "Dióxido de carbono no ar expirado", "resposta": 4, "unidade": "%"}, {"texto": "Nitrogénio no ar expirado", "resposta": 78, "unidade": "%"}], "explicacao": "Inspirado: 78% de nitrogénio, 21% de oxigénio e 0,04% de dióxido de carbono. Expirado: 78%, 16% e 4%."},
+      {"tipo": "vf", "pergunta": "Verdadeiro ou falso? (ar inspirado e expirado)", "afirmacoes": [{"texto": "A quantidade de nitrogénio é igual, porque não é usado nas trocas gasosas.", "verdadeira": true}, {"texto": "O oxigénio diminui no ar expirado, porque é usado na respiração celular.", "verdadeira": true}, {"texto": "O dióxido de carbono aumenta no ar expirado, porque é produzido na respiração celular.", "verdadeira": true}, {"texto": "O ar expirado sai à temperatura ambiente.", "verdadeira": false}], "explicacao": "O ar expirado sai à temperatura corporal (37 °C)."},
+      {"tipo": "associar", "pergunta": "Liga cada tipo de hematose ao que acontece. (Na figura, a seta vermelha é o oxigénio e a seta azul é o dióxido de carbono.)", "pares": [["Hematose pulmonar", "Trocas entre o ar dos alvéolos e o sangue dos capilares"], ["Hematose tecidual", "Trocas entre o sangue dos capilares e as células dos tecidos"]], "figura": {"tipo": "imagem", "src": "/testes/hematose-alveolo.jpg", "alt": "Desenho de um alvéolo pulmonar com setas vermelhas (oxigénio) e azuis (dióxido de carbono)"}},
+      {"pergunta": "Na hematose pulmonar, o oxigénio passa…", "opcoes": ["Do sangue para o ar dos alvéolos", "Do ar dos alvéolos para o sangue dos capilares", "Das células para o sangue", "Do estômago para o sangue"], "certa": 1, "explicacao": "O dióxido de carbono faz o caminho contrário: do sangue para os alvéolos."},
+      {"pergunta": "Na hematose tecidual, o dióxido de carbono passa…", "opcoes": ["Dos capilares para as células", "Do ar para os alvéolos", "Das células para os capilares sanguíneos", "Dos pulmões para o estômago"], "certa": 2, "explicacao": "O oxigénio vai dos capilares para as células."},
+      {"tipo": "associar", "pergunta": "Liga cada doença à sua causa.", "pares": [["Gripe", "Vírus"], ["Pneumonia", "Vírus e bactérias"], ["Asma", "Alergénios (pólen, pelos de animais)"], ["Cancro do pulmão", "Tabagismo"]]},
+      {"tipo": "associar", "pergunta": "Liga cada técnica de diagnóstico ao que serve.", "pares": [["Teste rápido de COVID-19", "Teste de antigénio"], ["Alergias", "Teste cutâneo"], ["Pulmões e tórax", "Radiografia ao tórax (Raio X)"]], "explicacao": "A evolução da tecnologia trouxe novas técnicas de diagnóstico."},
+      {"tipo": "vf", "pergunta": "Verdadeiro ou falso? (cuidados a ter)", "afirmacoes": [{"texto": "Lavar as mãos frequentemente protege o sistema respiratório.", "verdadeira": true}, {"texto": "Devemos ventilar os espaços.", "verdadeira": true}, {"texto": "Fumar não faz mal aos pulmões.", "verdadeira": false}, {"texto": "Tomar vacinas é um cuidado a ter.", "verdadeira": true}, {"texto": "Praticar exercício físico faz bem ao sistema respiratório.", "verdadeira": true}]},
+      {"tipo": "texto", "pergunta": "Como se chama o músculo que permite os movimentos respiratórios?", "aceitar": ["diafragma", "o diafragma"], "dica": "Começa por d…", "explicacao": "É o diafragma."},
+    ],
+  },
   {
     id: "matematica",
     titulo: "Frações, ângulos e áreas",

@@ -1,16 +1,25 @@
 "use client";
 
-import { Button } from "@astryxdesign/core/Button";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Pergunta } from "@/lib/data";
 import Figura, { Angulo, BarraFracao, Tabuleiro } from "./Figura";
 
 // Cada tipo de exercício é um componente. Todos recebem:
 //  - p: a pergunta
-//  - resultado: null enquanto o Tomás ainda não verificou; depois true/false
-//  - verificar(ok): chamado quando ele carrega em "Verificar"
+//  - resultado: null enquanto o teste não foi finalizado; depois true/false (certa ou errada)
+//  - onResposta({ feito, ok }): chamado sempre que a resposta muda.
+//    "feito" = já respondeu; "ok" = a resposta está certa. A nota só aparece quando o teste é finalizado.
 
-type Props<T> = { p: T; resultado: boolean | null; verificar: (ok: boolean) => void };
+type Rep = (r: { feito: boolean; ok: boolean }) => void;
+type Props<T> = { p: T; resultado: boolean | null; onResposta: Rep };
+
+function useReportar(onResposta: Rep, feito: boolean, ok: boolean) {
+  const ref = useRef(onResposta);
+  ref.current = onResposta;
+  useEffect(() => {
+    ref.current({ feito, ok });
+  }, [feito, ok]);
+}
 type De<K extends string> = Extract<Pergunta, { tipo: K }>;
 
 const CAIXA = "rounded-2xl border border-line bg-surface-2 px-4 py-3";
@@ -47,18 +56,11 @@ function mostrarNumero(n: number) {
   return String(n).replace(".", ",");
 }
 
-function BotaoVerificar({ pronto, onClick }: { pronto: boolean; onClick: () => void }) {
-  return (
-    <div className="mt-6">
-      <Button label="Verificar" variant="primary" isDisabled={!pronto} onClick={onClick} />
-    </div>
-  );
-}
-
 // ---------- Escolha múltipla ----------
 
-function Escolha({ p, resultado, verificar }: Props<Extract<Pergunta, { opcoes: string[] }>>) {
+function Escolha({ p, resultado, onResposta }: Props<Extract<Pergunta, { opcoes: string[] }>>) {
   const [escolha, setEscolha] = useState<number | null>(null);
+  useReportar(onResposta, escolha !== null, escolha === p.certa);
   return (
     <div className="mt-6 grid gap-3">
       {p.opcoes.map((o, n) => {
@@ -70,11 +72,10 @@ function Escolha({ p, resultado, verificar }: Props<Extract<Pergunta, { opcoes: 
             onClick={() => {
               if (resultado !== null) return;
               setEscolha(n);
-              verificar(n === p.certa);
             }}
             disabled={resultado !== null}
             className={`text-left rounded-2xl border px-5 py-4 text-lg transition cursor-pointer ${
-              certa ? "border-accent bg-accent/20" : errada ? "border-red-400 bg-red-400/20" : "border-line bg-surface-2 hover:border-accent"
+              certa ? "border-accent bg-accent/20" : errada ? "border-red-400 bg-red-400/20" : escolha === n ? "border-accent ring-2 ring-accent bg-surface-2" : "border-line bg-surface-2 hover:border-accent"
             }`}
           >
             {o} {certa && "✅"} {errada && "❌"}
@@ -89,16 +90,11 @@ function Escolha({ p, resultado, verificar }: Props<Extract<Pergunta, { opcoes: 
 
 type Parte = { texto: string; resposta: number; unidade?: string; tolerancia?: number };
 
-function Escrita({ partes, resultado, verificar }: { partes: Parte[]; resultado: boolean | null; verificar: (ok: boolean) => void }) {
+function Escrita({ partes, resultado, onResposta }: { partes: Parte[]; resultado: boolean | null; onResposta: Rep }) {
   const [valores, setValores] = useState<string[]>(() => partes.map(() => ""));
-  const [oks, setOks] = useState<boolean[]>([]);
+  const oks = partes.map((pt, i) => Math.abs(lerNumero(valores[i]) - pt.resposta) <= (pt.tolerancia ?? 0.0001));
   const pronto = valores.every((v) => v.trim() !== "");
-
-  function confirmar() {
-    const r = partes.map((pt, i) => Math.abs(lerNumero(valores[i]) - pt.resposta) <= (pt.tolerancia ?? 0.0001));
-    setOks(r);
-    verificar(r.every(Boolean));
-  }
+  useReportar(onResposta, pronto, oks.every(Boolean));
 
   return (
     <div className="mt-6">
@@ -115,7 +111,6 @@ function Escrita({ partes, resultado, verificar }: { partes: Parte[]; resultado:
                   value={valores[i]}
                   disabled={resultado !== null}
                   onChange={(e) => setValores((v) => v.map((x, k) => (k === i ? e.target.value : x)))}
-                  onKeyDown={(e) => e.key === "Enter" && pronto && resultado === null && confirmar()}
                   placeholder="A tua resposta"
                   aria-label={pt.texto || "Resposta"}
                   className={`${CAIXA} w-44 text-xl num border ${estado}`}
@@ -132,21 +127,20 @@ function Escrita({ partes, resultado, verificar }: { partes: Parte[]; resultado:
           );
         })}
       </div>
-      {resultado === null && <BotaoVerificar pronto={pronto} onClick={confirmar} />}
     </div>
   );
 }
 
-function Texto({ p, resultado, verificar }: Props<De<"texto">>) {
+function Texto({ p, resultado, onResposta }: Props<De<"texto">>) {
   const [v, setV] = useState("");
   const ok = p.aceitar.some((a) => limpar(a) === limpar(v));
+  useReportar(onResposta, v.trim() !== "", ok);
   return (
     <div className="mt-6">
       <input
         value={v}
         disabled={resultado !== null}
         onChange={(e) => setV(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && v.trim() && resultado === null && verificar(ok)}
         placeholder={p.dica ?? "Escreve aqui"}
         autoComplete="off"
         autoCapitalize="off"
@@ -157,16 +151,16 @@ function Texto({ p, resultado, verificar }: Props<De<"texto">>) {
       {resultado === false && (
         <p className="mt-3 text-muted">Resposta certa: <strong className="text-foreground">{p.aceitar[0]}</strong></p>
       )}
-      {resultado === null && <BotaoVerificar pronto={v.trim() !== ""} onClick={() => verificar(ok)} />}
     </div>
   );
 }
 
 // ---------- Verdadeiro ou falso ----------
 
-function VerdadeiroFalso({ p, resultado, verificar }: Props<De<"vf">>) {
+function VerdadeiroFalso({ p, resultado, onResposta }: Props<De<"vf">>) {
   const [r, setR] = useState<(boolean | null)[]>(() => p.afirmacoes.map(() => null));
   const pronto = r.every((x) => x !== null);
+  useReportar(onResposta, pronto, p.afirmacoes.every((a, i) => r[i] === a.verdadeira));
   return (
     <div className="mt-6">
       <div className="grid gap-3">
@@ -196,7 +190,6 @@ function VerdadeiroFalso({ p, resultado, verificar }: Props<De<"vf">>) {
           );
         })}
       </div>
-      {resultado === null && <BotaoVerificar pronto={pronto} onClick={() => verificar(p.afirmacoes.every((a, i) => r[i] === a.verdadeira))} />}
     </div>
   );
 }
@@ -205,7 +198,7 @@ function VerdadeiroFalso({ p, resultado, verificar }: Props<De<"vf">>) {
 
 const CORES = ["#2459c4", "#d9822b", "#2e9e6b", "#a64fcf", "#d6456a", "#2a9bb5", "#8a7a1a", "#6a6a6a"];
 
-function Associar({ p, resultado, verificar }: Props<De<"associar">>) {
+function Associar({ p, resultado, onResposta }: Props<De<"associar">>) {
   const n = p.pares.length;
   const direita = useMemo(() => misturar(p.pares.map((x, i) => ({ texto: x[1], i })), p.pergunta), [p]);
   // ligacao[i] = posição (na coluna da direita) ligada ao item i da esquerda
@@ -234,6 +227,7 @@ function Associar({ p, resultado, verificar }: Props<De<"associar">>) {
 
   const pronto = ligacao.every((x) => x !== null);
   const ok = (i: number) => ligacao[i] !== null && direita[ligacao[i] as number].i === i;
+  useReportar(onResposta, pronto, p.pares.every((_, i) => ok(i)));
 
   return (
     <div className="mt-6">
@@ -278,7 +272,6 @@ function Associar({ p, resultado, verificar }: Props<De<"associar">>) {
           ))}
         </ul>
       )}
-      {!fechado && <BotaoVerificar pronto={pronto} onClick={() => verificar(p.pares.every((_, i) => ok(i)))} />}
     </div>
   );
 }
@@ -293,7 +286,7 @@ function Marca({ cor, num }: { cor: string; num: number }) {
 
 // ---------- Ordenar (arrastar ou usar as setas) ----------
 
-function Ordenar({ p, resultado, verificar }: Props<De<"ordenar">>) {
+function Ordenar({ p, resultado, onResposta }: Props<De<"ordenar">>) {
   const inicial = useMemo(() => {
     let l = misturar(p.itens, p.pergunta);
     if (l.every((x, i) => x === p.itens[i])) l = [...l.slice(1), l[0]];
@@ -301,10 +294,13 @@ function Ordenar({ p, resultado, verificar }: Props<De<"ordenar">>) {
   }, [p]);
   const [lista, setLista] = useState(inicial);
   const [arrasto, setArrasto] = useState<number | null>(null);
+  const [mexeu, setMexeu] = useState(false);
   const fechado = resultado !== null;
+  useReportar(onResposta, mexeu, lista.every((x, i) => x === p.itens[i]));
 
   function mover(de: number, para: number) {
     if (fechado || para < 0 || para >= lista.length) return;
+    setMexeu(true);
     setLista((l) => {
       const c = [...l];
       const [x] = c.splice(de, 1);
@@ -347,15 +343,15 @@ function Ordenar({ p, resultado, verificar }: Props<De<"ordenar">>) {
       {resultado === false && (
         <p className="mt-4 text-muted">Ordem certa: <strong className="text-foreground">{p.itens.join(" → ")}</strong></p>
       )}
-      {!fechado && <BotaoVerificar pronto onClick={() => verificar(lista.every((x, i) => x === p.itens[i]))} />}
     </div>
   );
 }
 
 // ---------- Completar (lacunas) ----------
 
-function Completar({ p, resultado, verificar }: Props<De<"completar">>) {
+function Completar({ p, resultado, onResposta }: Props<De<"completar">>) {
   const [esc, setEsc] = useState<number[]>(() => p.lacunas.map(() => -1));
+  useReportar(onResposta, esc.every((x) => x >= 0), p.lacunas.every((l, i) => esc[i] === l.certa));
   const partes = p.texto.split("___");
   const fechado = resultado !== null;
   return (
@@ -388,17 +384,15 @@ function Completar({ p, resultado, verificar }: Props<De<"completar">>) {
           Resposta certa: <strong className="text-foreground">{p.lacunas.map((l) => l.opcoes[l.certa]).join(" · ")}</strong>
         </p>
       )}
-      {!fechado && (
-        <BotaoVerificar pronto={esc.every((x) => x >= 0)} onClick={() => verificar(p.lacunas.every((l, i) => esc[i] === l.certa))} />
-      )}
     </div>
   );
 }
 
 // ---------- Pintar frações ----------
 
-function Pintar({ p, resultado, verificar }: Props<De<"pintar">>) {
+function Pintar({ p, resultado, onResposta }: Props<De<"pintar">>) {
   const [pint, setPint] = useState<number[]>([]);
+  useReportar(onResposta, pint.length > 0, pint.length === p.pintadas);
   const fechado = resultado !== null;
   return (
     <div className="mt-6">
@@ -410,17 +404,18 @@ function Pintar({ p, resultado, verificar }: Props<De<"pintar">>) {
       />
       <p className="mt-2 text-center num text-xl">{pint.length} de {p.partes} partes pintadas</p>
       {resultado === false && <p className="mt-3 text-center text-muted">Eram {p.pintadas} partes.</p>}
-      {!fechado && <BotaoVerificar pronto={pint.length > 0} onClick={() => verificar(pint.length === p.pintadas)} />}
     </div>
   );
 }
 
 // ---------- Ajustar um ângulo ----------
 
-function ExAngulo({ p, resultado, verificar }: Props<De<"angulo">>) {
+function ExAngulo({ p, resultado, onResposta }: Props<De<"angulo">>) {
   const [g, setG] = useState(90);
+  const [mexeu, setMexeu] = useState(false);
   const fechado = resultado !== null;
   const tol = p.tolerancia ?? 3;
+  useReportar(onResposta, mexeu, Math.abs(g - p.graus) <= tol);
   return (
     <div className="mt-6">
       <Angulo graus={g} mostrarValor />
@@ -430,21 +425,21 @@ function ExAngulo({ p, resultado, verificar }: Props<De<"angulo">>) {
         max={180}
         value={g}
         disabled={fechado}
-        onChange={(e) => setG(Number(e.target.value))}
+        onChange={(e) => { setMexeu(true); setG(Number(e.target.value)); }}
         aria-label="Abertura do ângulo em graus"
         className="mt-3 w-full cursor-pointer accent-[var(--accent)]"
       />
       <p className="text-center text-sm text-muted">Arrasta a barra para abrir ou fechar o ângulo.</p>
       {resultado === false && <p className="mt-2 text-center text-muted">Era de <strong className="text-foreground">{p.graus}°</strong>.</p>}
-      {!fechado && <BotaoVerificar pronto onClick={() => verificar(Math.abs(g - p.graus) <= tol)} />}
     </div>
   );
 }
 
 // ---------- Clicar no tabuleiro ----------
 
-function ExTabuleiro({ p, resultado, verificar }: Props<De<"tabuleiro">>) {
+function ExTabuleiro({ p, resultado, onResposta }: Props<De<"tabuleiro">>) {
   const [sel, setSel] = useState<string[]>([]);
+  useReportar(onResposta, sel.length > 0, sel.length === p.certas.length && p.certas.every((c) => sel.includes(c)));
   const fechado = resultado !== null;
   const certas = fechado ? p.certas.filter((c) => sel.includes(c)) : undefined;
   const erradas = fechado ? sel.filter((c) => !p.certas.includes(c)) : undefined;
@@ -462,53 +457,47 @@ function ExTabuleiro({ p, resultado, verificar }: Props<De<"tabuleiro">>) {
       <p className="mt-2 text-center text-sm text-muted">
         {fechado ? (resultado ? "" : "Verde: certas · Vermelho: enganos · Amarelo: as que faltavam") : "Clica nas casas para as selecionar."}
       </p>
-      {!fechado && (
-        <BotaoVerificar
-          pronto={sel.length > 0}
-          onClick={() => verificar(sel.length === p.certas.length && p.certas.every((c) => sel.includes(c)))}
-        />
-      )}
     </div>
   );
 }
 
 // ---------- Ponto de entrada ----------
 
-export default function Questao({ p, resultado, verificar }: Props<Pergunta>) {
+export default function Questao({ p, resultado, onResposta }: Props<Pergunta>) {
   let corpo: React.ReactNode;
   switch (p.tipo) {
     case "numerica":
-      corpo = <Escrita partes={[{ texto: "", resposta: p.resposta, unidade: p.unidade, tolerancia: p.tolerancia }]} resultado={resultado} verificar={verificar} />;
+      corpo = <Escrita partes={[{ texto: "", resposta: p.resposta, unidade: p.unidade, tolerancia: p.tolerancia }]} resultado={resultado} onResposta={onResposta} />;
       break;
     case "problema":
-      corpo = <Escrita partes={p.partes} resultado={resultado} verificar={verificar} />;
+      corpo = <Escrita partes={p.partes} resultado={resultado} onResposta={onResposta} />;
       break;
     case "texto":
-      corpo = <Texto p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <Texto p={p} resultado={resultado} onResposta={onResposta} />;
       break;
     case "vf":
-      corpo = <VerdadeiroFalso p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <VerdadeiroFalso p={p} resultado={resultado} onResposta={onResposta} />;
       break;
     case "associar":
-      corpo = <Associar p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <Associar p={p} resultado={resultado} onResposta={onResposta} />;
       break;
     case "ordenar":
-      corpo = <Ordenar p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <Ordenar p={p} resultado={resultado} onResposta={onResposta} />;
       break;
     case "completar":
-      corpo = <Completar p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <Completar p={p} resultado={resultado} onResposta={onResposta} />;
       break;
     case "pintar":
-      corpo = <Pintar p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <Pintar p={p} resultado={resultado} onResposta={onResposta} />;
       break;
     case "angulo":
-      corpo = <ExAngulo p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <ExAngulo p={p} resultado={resultado} onResposta={onResposta} />;
       break;
     case "tabuleiro":
-      corpo = <ExTabuleiro p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <ExTabuleiro p={p} resultado={resultado} onResposta={onResposta} />;
       break;
     default:
-      corpo = <Escolha p={p} resultado={resultado} verificar={verificar} />;
+      corpo = <Escolha p={p} resultado={resultado} onResposta={onResposta} />;
   }
   return (
     <>

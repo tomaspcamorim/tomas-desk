@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, GraduationCap } from "lucide-react";
 import { Card } from "@astryxdesign/core/Card";
 import Icone from "./Icone";
-import { testes } from "@/lib/data";
+import { testes as todos } from "@/lib/data";
+
+const testes = [...todos].sort((a, b) => Number(!!b.obrigatorio) - Number(!!a.obrigatorio));
 
 export default function CartaoTestes() {
   const [recordes, setRecordes] = useState<Record<string, number>>({});
@@ -42,7 +44,7 @@ export default function CartaoTestes() {
               </span>
               <div className="flex-1 min-w-0">
                 <div className="font-semibold leading-tight">{t.titulo}</div>
-                <div className="event-detail mt-1">{t.disciplina}</div>
+                <div className="event-detail mt-1">{t.disciplina}{t.obrigatorio && <strong className="ml-2 text-accent">· Obrigatório</strong>}{t.preparacao && <strong className="ml-2 text-accent">· Preparação para o teste</strong>}</div>
                 {rec !== undefined && (
                   <div className="mt-2 flex gap-1" aria-label={`Recorde ${rec} de ${t.perguntas.length}`}>
                     {t.perguntas.map((_, i) => (

@@ -4,13 +4,19 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Trophy } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ClipboardCheck, Trophy } from "lucide-react";
 import Icone from "./Icone";
-import { testes } from "@/lib/data";
+import ListaTentativas from "./ListaTentativas";
+import { testes as todos } from "@/lib/data";
+import { lerTentativas, type Tentativa } from "@/lib/historico";
+
+// Os obrigatórios aparecem primeiro
+const testes = [...todos].sort((a, b) => Number(!!b.obrigatorio) - Number(!!a.obrigatorio));
 
 export default function HubTestes() {
   const [filtro, setFiltro] = useState<string>("Todas");
   const [recordes, setRecordes] = useState<Record<string, number>>({});
+  const [historico, setHistorico] = useState<Record<string, Tentativa[]>>({});
 
   useEffect(() => {
     try {
@@ -21,19 +27,28 @@ export default function HubTestes() {
       });
       setRecordes(r);
     } catch {}
+    const h: Record<string, Tentativa[]> = {};
+    testes.forEach((t) => {
+      const l = lerTentativas(t.id);
+      if (l.length) h[t.id] = l;
+    });
+    setHistorico(h);
   }, []);
 
-  const disciplinas = useMemo(() => ["Todas", ...Array.from(new Set(testes.map((t) => t.disciplina)))], []);
-  const visiveis = testes.filter((t) => filtro === "Todas" || t.disciplina === filtro);
+  const disciplinas = useMemo(() => ["Todas", "Obrigatórios", ...Array.from(new Set(testes.map((t) => t.disciplina)))], []);
+  const visiveis = testes.filter((t) => filtro === "Todas" || (filtro === "Obrigatórios" ? t.obrigatorio : t.disciplina === filtro));
 
   const feitos = testes.filter((t) => recordes[t.id] !== undefined).length;
+  const obrigatorios = testes.filter((t) => t.obrigatorio);
+  const obrigatoriosFeitos = obrigatorios.filter((t) => recordes[t.id] !== undefined).length;
+  const comHistorico = testes.filter((t) => historico[t.id]?.length);
   const perfeitos = testes.filter((t) => recordes[t.id] === t.perguntas.length).length;
 
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          [String(testes.length), "testes disponíveis"],
+          [`${obrigatoriosFeitos}/${obrigatorios.length}`, "obrigatórios feitos"],
           [`${feitos}/${testes.length}`, "já experimentados"],
           [String(perfeitos), "com nota máxima"],
         ].map(([n, l]) => (
@@ -72,6 +87,11 @@ export default function HubTestes() {
                 <span className="subject-icon !size-14">
                   <Icone nome={t.icone} size={28} />
                 </span>
+                {t.obrigatorio && (
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${rec !== undefined ? "bg-surface-2 text-muted" : "bg-accent text-[color:var(--on-accent)]"}`}>
+                    {rec !== undefined ? "Obrigatório · feito" : "Obrigatório"}
+                  </span>
+                )}
                 {rec === total ? (
                   <Trophy className="text-accent-2" size={22} />
                 ) : (
@@ -80,6 +100,7 @@ export default function HubTestes() {
               </div>
               <div>
                 <div className="etiqueta !text-[0.65rem] !text-[var(--subject-ink)]">{t.disciplina}</div>
+                {t.preparacao && <div className="mt-1.5 inline-block rounded-md border border-[color:var(--subject-ink)] px-2 py-0.5 text-xs font-semibold text-[var(--subject-ink)]">📝 Preparação para o teste</div>}
                 <h3 className="display text-3xl leading-[0.95] mt-1.5">{t.titulo}</h3>
               </div>
               <div className="mt-auto">
@@ -97,6 +118,37 @@ export default function HubTestes() {
           );
         })}
       </div>
+    
+      <section className="mt-12" aria-labelledby="historico-title">
+        <h2 id="historico-title" className="flex items-center gap-2 text-xl font-semibold">
+          <ClipboardCheck size={22} className="text-accent" aria-hidden /> Tentativas e pontuações
+        </h2>
+        {comHistorico.length === 0 ? (
+          <p className="mt-3 text-muted">Ainda não há tentativas. Quando fizeres um teste, a pontuação aparece aqui.</p>
+        ) : (
+          <div className="mt-4 grid gap-3">
+            {comHistorico.map((t) => {
+              const lista = historico[t.id];
+              const melhor = Math.max(...lista.map((x) => x.pontos));
+              return (
+                <details key={t.id} open className="cartao group p-0 open:pb-2">
+                  <summary className="flex cursor-pointer list-none items-center gap-4 p-4" style={{ ["--c" as string]: t.cor }}>
+                    <span className="subject-icon"><Icone nome={t.icone} size={20} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-tight">{t.titulo}</span>
+                      <span className="block text-sm text-muted">
+                        {t.disciplina} · {lista.length} {lista.length === 1 ? "tentativa" : "tentativas"} · melhor {melhor}/{t.perguntas.length}
+                      </span>
+                    </span>
+                    <ChevronDown size={20} className="text-muted transition group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <div className="px-4 pb-3"><ListaTentativas lista={lista} /></div>
+                </details>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </>
   );
 }
