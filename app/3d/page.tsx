@@ -1,6 +1,6 @@
 import { Card } from "@astryxdesign/core/Card";
 import Link from "next/link";
-import { ArrowRight, Shirt, TreePine } from "lucide-react";
+import { ArrowRight, Gift, Shirt, Sparkles, TreePine } from "lucide-react";
 
 export const metadata = { title: "3D · Casa do Tomás" };
 
@@ -16,6 +16,18 @@ const ferramentas = [
     descricao: "Junta os nomes da família numa árvore e escolhe o tamanho para imprimir.",
     url: `${process.env.NEXT_PUBLIC_BASE_PATH}/modelos-3d/name-tree/name-tree-maker.html`,
     Icone: TreePine,
+  },
+  {
+    nome: "Árvore com mensagem",
+    descricao: "Escreve uma mensagem de Natal (até duas linhas) e prepara o enfeite em duas cores para imprimir.",
+    url: `${process.env.NEXT_PUBLIC_BASE_PATH}/modelos-3d/christmas-message/enfeite-natal-maker.html`,
+    Icone: Gift,
+  },
+  {
+    nome: "Bola com nome",
+    descricao: "Faz uma bola de Natal com um nome ou um logótipo no centro, em várias cópias, pronta a imprimir.",
+    url: `${process.env.NEXT_PUBLIC_BASE_PATH}/modelos-3d/bauble/bola-nome-maker.html`,
+    Icone: Sparkles,
   },
 ];
 
